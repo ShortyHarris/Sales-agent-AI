@@ -13,7 +13,7 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 | KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account |
 | KB Index Document | MFxRM5Gin5Rb3Tw5 | Chunks, embeds and stores a document |
 
-## How to export
+## Re-exporting
 
-In n8n: Workflows list, select all, then Download. Save each file here as `<workflow-name>.json`.
+Files here were exported on 2026-12-05 via the n8n MCP connector (name, nodes, connections, settings). Import with n8n > Import from File. After changing a workflow in n8n, download it again and overwrite the file here.
 Exports hold credential names and IDs only, not the secrets themselves. Still check there are no API keys pasted into node parameters before you commit.
