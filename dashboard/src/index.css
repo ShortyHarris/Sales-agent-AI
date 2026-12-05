@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #111318;
+  --accent-fg: #ffffff;
+  --accent-mark: #111318;
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-sm text-ink antialiased;
+  }
+}

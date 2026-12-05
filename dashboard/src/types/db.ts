@@ -1,0 +1,626 @@
+// Transcribed from Supabase's type generator output for project utwxoyuqlsjaocuakyme
+// (tables, plus the one RPC the dashboard calls). Regenerate with:
+// supabase gen types typescript --project-id utwxoyuqlsjaocuakyme > src/types/db.ts
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      account_members: {
+        Row: {
+          account_id: string
+          created_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_members_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounts: {
+        Row: {
+          allowed_domains: string[]
+          booking_link: string | null
+          business_phone: string | null
+          business_whatsapp: string | null
+          contact_channel: string
+          created_at: string
+          id: string
+          monthly_spend_cap_usd: number
+          name: string
+          paused: boolean
+          plan: string
+          pricing_url: string | null
+          sales_goal: string
+          shorty_harris_account_ref: string | null
+          signup_link: string | null
+          stripe_account_id: string | null
+          website_url: string | null
+          widget_color: string
+          widget_hide_paths: string[]
+          widget_key: string
+          widget_logo_url: string | null
+          widget_show_paths: string[]
+        }
+        Insert: {
+          allowed_domains?: string[]
+          booking_link?: string | null
+          business_phone?: string | null
+          business_whatsapp?: string | null
+          contact_channel?: string
+          created_at?: string
+          id?: string
+          monthly_spend_cap_usd?: number
+          name: string
+          paused?: boolean
+          plan?: string
+          pricing_url?: string | null
+          sales_goal?: string
+          shorty_harris_account_ref?: string | null
+          signup_link?: string | null
+          stripe_account_id?: string | null
+          website_url?: string | null
+          widget_color?: string
+          widget_hide_paths?: string[]
+          widget_key?: string
+          widget_logo_url?: string | null
+          widget_show_paths?: string[]
+        }
+        Update: {
+          allowed_domains?: string[]
+          booking_link?: string | null
+          business_phone?: string | null
+          business_whatsapp?: string | null
+          contact_channel?: string
+          created_at?: string
+          id?: string
+          monthly_spend_cap_usd?: number
+          name?: string
+          paused?: boolean
+          plan?: string
+          pricing_url?: string | null
+          sales_goal?: string
+          shorty_harris_account_ref?: string | null
+          signup_link?: string | null
+          stripe_account_id?: string | null
+          website_url?: string | null
+          widget_color?: string
+          widget_hide_paths?: string[]
+          widget_key?: string
+          widget_logo_url?: string | null
+          widget_show_paths?: string[]
+        }
+        Relationships: [
+
+        ]
+      }
+      approvals: {
+        Row: {
+          account_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          kind: string
+          payload: Json
+          status: string
+          thread_id: string | null
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind: string
+          payload?: Json
+          status?: string
+          thread_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          kind?: string
+          payload?: Json
+          status?: string
+          thread_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approvals_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approvals_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          account_id: string
+          created_at: string
+          id: string
+          product_id: string | null
+          source_url: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          source_url?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string | null
+          source_url?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kb_chunks: {
+        Row: {
+          account_id: string
+          content: string
+          created_at: string
+          document_id: string
+          embedding: string | null
+          id: string
+          product_id: string | null
+        }
+        Insert: {
+          account_id: string
+          content: string
+          created_at?: string
+          document_id: string
+          embedding?: string | null
+          id?: string
+          product_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          content?: string
+          created_at?: string
+          document_id?: string
+          embedding?: string | null
+          id?: string
+          product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kb_chunks_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kb_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kb_chunks_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kb_gaps: {
+        Row: {
+          account_id: string
+          created_at: string
+          id: string
+          page_url: string | null
+          question: string
+          resolved: boolean
+          thread_id: string | null
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          id?: string
+          page_url?: string | null
+          question: string
+          resolved?: boolean
+          thread_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          id?: string
+          page_url?: string | null
+          question?: string
+          resolved?: boolean
+          thread_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kb_gaps_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kb_gaps_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          account_id: string
+          content: string
+          created_at: string
+          id: string
+          model: string | null
+          role: string
+          thread_id: string
+        }
+        Insert: {
+          account_id: string
+          content: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          role: string
+          thread_id: string
+        }
+        Update: {
+          account_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          role?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      page_nudges: {
+        Row: {
+          account_id: string
+          chips: Json
+          created_at: string
+          nudge: string
+          page_path: string
+        }
+        Insert: {
+          account_id: string
+          chips?: Json
+          created_at?: string
+          nudge: string
+          page_path: string
+        }
+        Update: {
+          account_id?: string
+          chips?: Json
+          created_at?: string
+          nudge?: string
+          page_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_nudges_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      products: {
+        Row: {
+          account_id: string
+          active: boolean
+          checkout_url: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          next_step: string | null
+          price_text: string | null
+        }
+        Insert: {
+          account_id: string
+          active?: boolean
+          checkout_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          next_step?: string | null
+          price_text?: string | null
+        }
+        Update: {
+          account_id?: string
+          active?: boolean
+          checkout_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          next_step?: string | null
+          price_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spend_log: {
+        Row: {
+          account_id: string
+          cost_usd: number
+          created_at: string
+          id: string
+          kind: string
+          provider: string | null
+          thread_id: string | null
+          tokens_in: number | null
+          tokens_out: number | null
+        }
+        Insert: {
+          account_id: string
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          kind: string
+          provider?: string | null
+          thread_id?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+        }
+        Update: {
+          account_id?: string
+          cost_usd?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          provider?: string | null
+          thread_id?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spend_log_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spend_log_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppression: {
+        Row: {
+          account_id: string
+          created_at: string
+          email: string
+          id: string
+          reason: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          email: string
+          id?: string
+          reason?: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          email?: string
+          id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppression_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      threads: {
+        Row: {
+          account_id: string
+          channel: string
+          contact_consent_at: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          external_id: string | null
+          id: string
+          preferred_contact: string | null
+          status: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          channel: string
+          contact_consent_at?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          preferred_contact?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          channel?: string
+          contact_consent_at?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          preferred_contact?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "threads_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: {
+      create_account: {
+        Args: { p_name: string; p_website?: string }
+        Returns: {
+          allowed_domains: string[]
+          booking_link: string | null
+          business_phone: string | null
+          business_whatsapp: string | null
+          contact_channel: string
+          created_at: string
+          id: string
+          monthly_spend_cap_usd: number
+          name: string
+          paused: boolean
+          plan: string
+          pricing_url: string | null
+          sales_goal: string
+          shorty_harris_account_ref: string | null
+          signup_link: string | null
+          stripe_account_id: string | null
+          website_url: string | null
+          widget_color: string
+          widget_hide_paths: string[]
+          widget_key: string
+          widget_logo_url: string | null
+          widget_show_paths: string[]
+        }
+        SetofOptions: { from: "*"; to: "accounts"; isOneToOne: true; isSetofReturn: false }
+      }
+    }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+type PublicTables = Database["public"]["Tables"]
+export type Tables<T extends keyof PublicTables> = PublicTables[T]["Row"]
+export type TablesInsert<T extends keyof PublicTables> = PublicTables[T]["Insert"]
+export type TablesUpdate<T extends keyof PublicTables> = PublicTables[T]["Update"]

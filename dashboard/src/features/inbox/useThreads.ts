@@ -1,0 +1,39 @@
+import { useQuery } from "@tanstack/react-query"
+import { useAccount } from "@/features/auth/AccountProvider"
+import { accountKey, unwrap } from "@/lib/query"
+import { supabase } from "@/lib/supabase"
+
+export type InboxTab = "all" | "leads" | "human" | "closed"
+
+/** Realtime covers new rows when it is enabled; polling covers the rest. */
+export const POLL_MS = 30_000
+
+export function useThreads(tab: InboxTab, search: string, limit: number) {
+  const { account } = useAccount()
+  return useQuery({
+    queryKey: accountKey(account.id, "threads", tab, search, limit),
+    // Keep the old rows while filtering, but never show another account's rows.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === account.id ? previous : undefined),
+    refetchInterval: POLL_MS,
+    queryFn: async () => {
+      let query = supabase
+        .from("threads")
+        .select("*, messages(content, role, created_at), approvals(id, kind, status, payload, created_at)")
+        .eq("account_id", account.id)
+        .neq("messages.role", "system")
+        .order("updated_at", { ascending: false })
+        .order("created_at", { referencedTable: "messages", ascending: false })
+        .limit(1, { referencedTable: "messages" })
+        .limit(limit)
+      if (tab === "leads") query = query.or("contact_email.not.is.null,contact_phone.not.is.null")
+      if (tab === "human") query = query.eq("status", "escalated")
+      if (tab === "closed") query = query.eq("status", "closed")
+      // Strip characters that are syntax in a PostgREST filter.
+      const term = search.replace(/[,()"\\%*]/g, " ").trim()
+      if (term) query = query.or(`contact_name.ilike."%${term}%",contact_email.ilike."%${term}%"`)
+      return unwrap(await query) ?? []
+    },
+  })
+}
+
+export type ThreadListItem = NonNullable<ReturnType<typeof useThreads>["data"]>[number]

@@ -1,0 +1,37 @@
+import { MessageCircle, X } from "lucide-react"
+import { accentColors } from "@/lib/color"
+
+type Props = { name: string; color: string; logoUrl: string | null }
+
+export function WidgetPreview({ name, color, logoUrl }: Props) {
+  const { accent, foreground } = accentColors(color)
+  const paint = { backgroundColor: accent, color: foreground }
+  return (
+    <div className="space-y-4 rounded-2xl bg-surface p-4" aria-label="Widget preview" role="img">
+      <div className="overflow-hidden rounded-2xl border bg-white">
+        <div className="flex items-center gap-2 p-3" style={paint}>
+          {logoUrl ? (
+            <img src={logoUrl} alt="" className="h-8 w-8 rounded-full bg-white object-cover" />
+          ) : (
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-semibold text-ink">
+              {(name.trim()[0] ?? "A").toUpperCase()}
+            </span>
+          )}
+          <span className="min-w-0 flex-1 truncate font-semibold">{name || "Your business"}</span>
+          <X className="size-4" />
+        </div>
+        <div className="space-y-2 p-3">
+          <p className="w-fit rounded-2xl bg-surface px-3 py-2">Hi, how can I help?</p>
+          <p className="ml-auto w-fit rounded-2xl px-3 py-2" style={paint}>
+            What do you offer?
+          </p>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full" style={paint}>
+          <MessageCircle className="size-6" />
+        </span>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,32 @@
+import { Check, Copy } from "lucide-react"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+
+export function CopySnippet({ code }: { code: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setState("copied")
+    } catch {
+      setState("failed")
+    }
+    setTimeout(() => setState("idle"), 2500)
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border">
+      <pre className="whitespace-pre-wrap break-all bg-surface p-3 text-xs leading-5">
+        <code>{code}</code>
+      </pre>
+      <div className="flex items-center justify-end gap-2 border-t px-2 py-1.5">
+        {state === "failed" && <span className="text-xs text-danger">Copy failed. Select the text instead.</span>}
+        <Button variant="outline" size="sm" onClick={() => void copy()}>
+          {state === "copied" ? <Check /> : <Copy />}
+          {state === "copied" ? "Copied" : "Copy"}
+        </Button>
+      </div>
+    </div>
+  )
+}

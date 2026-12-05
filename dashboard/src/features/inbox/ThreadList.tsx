@@ -1,0 +1,93 @@
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { EmptyState, QueryView } from "@/components/states"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+import { ThreadRow } from "./ThreadRow"
+import { useDebounced } from "./useDebounced"
+import { useThreads, type InboxTab } from "./useThreads"
+
+const tabs: { id: InboxTab; label: string; empty: string; hint: string }[] = [
+  { id: "all", label: "All", empty: "No conversations yet", hint: "Install the widget and send a first message." },
+  { id: "leads", label: "Leads", empty: "No leads yet", hint: "Leads appear when a visitor shares an email or phone number." },
+  { id: "human", label: "Needs human", empty: "Nothing needs you", hint: "Check your pending leads on the overview." },
+  { id: "closed", label: "Closed", empty: "No closed conversations", hint: "Open a conversation and close it when you are done." },
+]
+
+const PAGE = 50
+
+export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
+  const [tab, setTab] = useState<InboxTab>("all")
+  const [search, setSearch] = useState("")
+  const [limit, setLimit] = useState(PAGE)
+  const term = useDebounced(search.trim(), 300)
+  const query = useThreads(tab, term, limit)
+  const active = tabs.find((t) => t.id === tab) ?? tabs[0]!
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="space-y-2 border-b p-3">
+        <h1 className="text-lg font-semibold">Inbox</h1>
+        <Input type="search" aria-label="Search by name or email" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="flex flex-wrap gap-1">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={tab === t.id}
+              onClick={() => {
+                setTab(t.id)
+                setLimit(PAGE)
+              }}
+              className={cn("rounded-md px-2 py-1 text-xs font-medium", tab === t.id ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface")}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <QueryView
+          query={query}
+          rows={6}
+          isEmpty={(d) => d.length === 0}
+          empty={
+            term ? (
+              <EmptyState title="No matches" hint="Try a different name or email." />
+            ) : (
+              <EmptyState
+                title={active.empty}
+                hint={active.hint}
+                action={
+                  tab === "all" && (
+                    <Button asChild size="sm">
+                      <Link to="/settings/install">Install widget</Link>
+                    </Button>
+                  )
+                }
+              />
+            )
+          }
+        >
+          {(threads) => (
+            <>
+              <ul className="divide-y">
+                {threads.map((thread) => (
+                  <ThreadRow key={thread.id} thread={thread} selected={thread.id === selectedId} />
+                ))}
+              </ul>
+              {threads.length >= limit && (
+                <div className="p-3 text-center">
+                  <Button variant="outline" size="sm" onClick={() => setLimit(limit + PAGE)}>
+                    Load more
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </QueryView>
+      </div>
+    </div>
+  )
+}

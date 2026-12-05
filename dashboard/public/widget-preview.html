@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Widget test page</title>
+    <style>
+      body { margin: 0; padding: 24px; font: 14px/1.5 Inter, system-ui, sans-serif; color: #5f6672; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <p id="status">Loading your widget...</p>
+    <script>
+      (function () {
+        var status = document.getElementById("status");
+        var key = new URLSearchParams(location.search).get("key") || "";
+        if (!/^[A-Za-z0-9_-]+$/.test(key)) {
+          status.textContent = "Missing widget key.";
+          return;
+        }
+        var s = document.createElement("script");
+        s.src = "https://agent.shortyharris.com/webhook/widget?key=" + encodeURIComponent(key);
+        s.async = true;
+        s.onload = function () {
+          if (window.SalesAgent) {
+            window.SalesAgent.show();
+            status.textContent = "This is a blank test page. Your widget is in the bottom corner.";
+          } else {
+            status.textContent = "The script loaded but the widget did not start. Check the account is active.";
+          }
+        };
+        s.onerror = function () {
+          status.textContent = "Could not load the widget script.";
+        };
+        document.body.appendChild(s);
+      })();
+    </script>
+  </body>
+</html>
