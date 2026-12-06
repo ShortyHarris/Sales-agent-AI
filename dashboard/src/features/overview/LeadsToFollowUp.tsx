@@ -9,7 +9,7 @@ import { useLeads } from "./useLeads"
 export function LeadsToFollowUp() {
   const query = useLeads()
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader title="Leads to follow up" />
       <QueryView
         query={query}
@@ -38,13 +38,13 @@ export function LeadsToFollowUp() {
                     <ScoreChip score={lead.score} />
                     <span className="ml-auto shrink-0 text-xs text-muted">{preferred ? (CONTACT_LABELS[preferred] ?? preferred) : "No preference"}</span>
                   </div>
-                  <p className="truncate text-muted">{lead.needs ?? lead.note ?? "No details yet"}</p>
+                  <p className="mt-0.5 truncate text-muted">{lead.needs ?? lead.note ?? "No details yet"}</p>
                 </>
               )
               return (
                 <li key={row.id}>
                   {row.thread_id ? (
-                    <Link to={`/inbox/${row.thread_id}`} className="block px-4 py-3 hover:bg-surface">
+                    <Link to={`/inbox/${row.thread_id}`} className="block px-4 py-3 -outline-offset-2 hover:bg-surface active:bg-surface">
                       {body}
                     </Link>
                   ) : (

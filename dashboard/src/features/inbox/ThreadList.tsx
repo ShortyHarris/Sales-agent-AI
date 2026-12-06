@@ -1,3 +1,4 @@
+import { Search } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { EmptyState, QueryView } from "@/components/states"
@@ -27,9 +28,12 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="space-y-2 border-b p-3">
+      <div className="space-y-2.5 border-b p-3">
         <h1 className="text-lg font-semibold">Inbox</h1>
-        <Input type="search" aria-label="Search by name or email" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="relative">
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <Input type="search" className="pl-9" aria-label="Search by name or email" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
         <div className="flex flex-wrap gap-1">
           {tabs.map((t) => (
             <button
@@ -40,7 +44,7 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
                 setTab(t.id)
                 setLimit(PAGE)
               }}
-              className={cn("rounded-md px-2 py-1 text-xs font-medium", tab === t.id ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface")}
+              className={cn("rounded-full px-2.5 py-1 text-xs font-medium transition-[transform,background-color,color] duration-150 motion-safe:active:scale-[0.97]", tab === t.id ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface")}
             >
               {t.label}
             </button>
@@ -72,7 +76,7 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
         >
           {(threads) => (
             <>
-              <ul className="divide-y">
+              <ul className="space-y-0.5 p-2">
                 {threads.map((thread) => (
                   <ThreadRow key={thread.id} thread={thread} selected={thread.id === selectedId} />
                 ))}

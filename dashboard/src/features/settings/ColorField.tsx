@@ -12,7 +12,7 @@ export function ColorField({ value, onChange }: { value: string; onChange: (valu
             aria-label="Pick a color"
             value={toSixDigitHex(value)}
             onChange={(e) => onChange(e.target.value)}
-            className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border bg-white p-1"
+            className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border bg-panel p-1"
           />
           <Input id={id} value={value} maxLength={7} onChange={(e) => onChange(e.target.value.trim())} />
         </div>

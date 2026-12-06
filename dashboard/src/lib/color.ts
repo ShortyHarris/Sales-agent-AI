@@ -1,4 +1,6 @@
 export const FALLBACK_ACCENT = "#111318"
+const THEME_INK = "#eceef2"
+const PANEL = "#121419"
 
 export function isHexColor(value: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)
@@ -24,15 +26,15 @@ export function accentColors(color: string | null | undefined) {
   return {
     accent,
     foreground: lum > 0.4 ? FALLBACK_ACCENT : "#ffffff",
-    // Lines and bars on white need 3:1 contrast; very light accents fall back to ink.
-    mark: 1.05 / (lum + 0.05) >= 3 ? accent : FALLBACK_ACCENT,
   }
 }
 
 export function applyAccent(color: string | null | undefined) {
-  const { accent, foreground, mark } = accentColors(color)
+  // Buttons and chart marks need 3:1 against the dark panels; darker accents fall back to light ink.
+  const visible = color && isHexColor(color) && (luminance(color) + 0.05) / (luminance(PANEL) + 0.05) >= 3
+  const { accent, foreground } = accentColors(visible ? color : THEME_INK)
   const root = document.documentElement.style
   root.setProperty("--accent", accent)
   root.setProperty("--accent-fg", foreground)
-  root.setProperty("--accent-mark", mark)
+  root.setProperty("--accent-mark", accent)
 }

@@ -5,7 +5,8 @@ import { EmptyState, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { DetailsPanel } from "./DetailsPanel"
-import { statusLabel } from "./labels"
+import { StatusLine } from "./StatusLine"
+import { ThreadActions } from "./ThreadActions"
 import { Transcript } from "./Transcript"
 import { useThread } from "./useThread"
 
@@ -29,19 +30,20 @@ export function ThreadView({ threadId }: { threadId: string }) {
           thread && (
             <div className="flex h-full min-h-0">
               <section className="flex min-w-0 flex-1 flex-col">
-                <header className="flex items-center gap-2 border-b px-3 py-2">
+                <header className="flex min-h-[60px] items-center gap-3 border-b px-3 py-2">
                   <Button asChild variant="ghost" size="icon" className="md:hidden">
                     <Link to="/inbox" aria-label="Back to inbox">
                       <ArrowLeft />
                     </Link>
                   </Button>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 md:pl-1">
                     <h2 className="truncate font-semibold">{thread.contact_name || "Visitor"}</h2>
-                    <p className="text-xs text-muted">{statusLabel(thread.status)}</p>
+                    <StatusLine status={thread.status} channel={thread.channel} />
                   </div>
-                  <Button variant="outline" size="sm" className="ml-auto xl:hidden" onClick={() => setDetailsOpen(true)}>
+                  <ThreadActions thread={thread} />
+                  <Button variant="outline" size="sm" aria-label="Details" className="xl:hidden" onClick={() => setDetailsOpen(true)}>
                     <PanelRight />
-                    Details
+                    <span className="hidden sm:inline">Details</span>
                   </Button>
                 </header>
                 <Transcript threadId={thread.id} />

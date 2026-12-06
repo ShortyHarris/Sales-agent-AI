@@ -6,6 +6,7 @@ import { GapsTab } from "./GapsTab"
 import { KnowledgeTab } from "./KnowledgeTab"
 import { ProductsTab } from "./ProductsTab"
 import { TestTab } from "./TestTab"
+import { useKbGaps } from "./useKbGaps"
 
 const tabs = [
   { id: "products", label: "Products", Content: ProductsTab },
@@ -18,14 +19,18 @@ const tabs = [
 export function AgentPage() {
   const { tab } = useParams()
   const navigate = useNavigate()
+  const gapCount = useKbGaps().data?.length ?? 0
   if (!tabs.some((t) => t.id === tab)) return <Navigate to="/agent/products" replace />
   return (
-    <Page title="Agent">
+    <Page title="Agent" subtitle="What your agent sells, knows and does.">
       <Tabs value={tab} onValueChange={(next) => navigate(`/agent/${next}`)}>
         <TabsList>
           {tabs.map((t) => (
             <TabsTrigger key={t.id} value={t.id}>
               {t.label}
+              {t.id === "gaps" && gapCount > 0 && (
+                <span className="ml-1.5 rounded-md bg-surface px-1.5 py-0.5 text-[11px] tabular-nums text-ink">{gapCount}</span>
+              )}
             </TabsTrigger>
           ))}
         </TabsList>

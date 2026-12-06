@@ -1,4 +1,6 @@
+import { FileText, Link2 } from "lucide-react"
 import { CopySnippet } from "@/components/CopySnippet"
+import { Disclosure } from "@/components/Disclosure"
 import { Badge } from "@/components/ui/badge"
 import { formatDate, isHttpUrl } from "@/lib/format"
 import type { Tables } from "@/types/db"
@@ -19,6 +21,9 @@ export function DocumentRow({ document }: { document: Tables<"documents"> }) {
   return (
     <li className="px-4 py-3">
       <div className="flex items-start gap-3">
+        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-muted">
+          {url ? <Link2 className="size-4" /> : <FileText className="size-4" />}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="break-words font-medium">{document.title}</p>
           <p className="truncate text-xs text-muted">
@@ -36,12 +41,9 @@ export function DocumentRow({ document }: { document: Tables<"documents"> }) {
         <Badge variant={status.variant}>{status.label}</Badge>
       </div>
       {draft && (
-        <details className="mt-2 text-xs text-muted">
-          <summary className="cursor-pointer">Text kept in this browser</summary>
-          <div className="mt-2">
-            <CopySnippet code={draft} />
-          </div>
-        </details>
+        <Disclosure label="Text kept in this browser" className="ml-12 mt-1">
+          <CopySnippet code={draft} />
+        </Disclosure>
       )}
     </li>
   )

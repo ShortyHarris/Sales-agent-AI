@@ -1,6 +1,6 @@
-import { Navigate, NavLink, useParams } from "react-router-dom"
+import { Navigate, useNavigate, useParams } from "react-router-dom"
 import { Page } from "@/components/Page"
-import { cn } from "@/lib/utils"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChannelsSection } from "./ChannelsSection"
 import { InstallSection } from "./InstallSection"
 import { TeamSection } from "./TeamSection"
@@ -17,26 +17,24 @@ const sections = [
 
 export function SettingsPage() {
   const { section } = useParams()
-  const current = sections.find((s) => s.id === section)
-  if (!current) return <Navigate to="/settings/widget" replace />
+  const navigate = useNavigate()
+  if (!sections.some((s) => s.id === section)) return <Navigate to="/settings/widget" replace />
   return (
     <Page title="Settings">
-      <div className="flex flex-col gap-4 md:flex-row">
-        <nav aria-label="Settings" className="flex shrink-0 gap-1 overflow-x-auto md:w-40 md:flex-col">
+      <Tabs value={section} onValueChange={(next) => navigate(`/settings/${next}`)}>
+        <TabsList>
           {sections.map((s) => (
-            <NavLink
-              key={s.id}
-              to={`/settings/${s.id}`}
-              className={({ isActive }) => cn("rounded-lg px-3 py-1.5 font-medium", isActive ? "bg-surface text-ink" : "text-muted hover:text-ink")}
-            >
+            <TabsTrigger key={s.id} value={s.id}>
               {s.label}
-            </NavLink>
+            </TabsTrigger>
           ))}
-        </nav>
-        <div className="min-w-0 flex-1">
-          <current.Content />
-        </div>
-      </div>
+        </TabsList>
+        {sections.map(({ id, Content }) => (
+          <TabsContent key={id} value={id}>
+            <Content />
+          </TabsContent>
+        ))}
+      </Tabs>
     </Page>
   )
 }

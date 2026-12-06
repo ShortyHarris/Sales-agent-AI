@@ -1,8 +1,8 @@
 export const GOALS = [
-  { value: "checkout", label: "Checkout" },
-  { value: "book_call", label: "Book a call" },
-  { value: "signup", label: "Sign up" },
-  { value: "callback", label: "Request a callback" },
+  { value: "checkout", label: "Checkout", description: "Send buyers to pay online." },
+  { value: "book_call", label: "Book a call", description: "Get a meeting on the calendar." },
+  { value: "signup", label: "Sign up", description: "Get visitors to create an account." },
+  { value: "callback", label: "Request a callback", description: "Collect details so you can call." },
 ] as const
 
 export const CONTACT_CHANNELS = [

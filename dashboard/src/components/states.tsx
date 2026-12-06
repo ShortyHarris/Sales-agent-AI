@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/format"
 
 export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="space-y-4 p-4" aria-busy="true" aria-label="Loading">
+    <div className="space-y-4 p-4 duration-200 animate-in fade-in-0 fill-mode-both [animation-delay:120ms]" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="space-y-2">
           <Skeleton className="h-4 w-2/5" />
@@ -19,7 +19,7 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 
 export function EmptyState({ title, hint, action }: { title: string; hint: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-1 px-6 py-10 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 py-10 text-center">
       <p className="font-medium">{title}</p>
       <p className="max-w-sm text-muted">{hint}</p>
       {action && <div className="mt-3">{action}</div>}
@@ -49,14 +49,16 @@ type QueryViewProps<T> = {
   isEmpty?: (data: T) => boolean
   empty?: ReactNode
   rows?: number
+  /** Replaces the list skeleton when the content has a different shape. */
+  skeleton?: ReactNode
   children: (data: T) => ReactNode
 }
 
 /** Renders skeleton, error, empty or content for one query. */
-export function QueryView<T>({ query, isEmpty, empty, rows, children }: QueryViewProps<T>) {
+export function QueryView<T>({ query, isEmpty, empty, rows, skeleton, children }: QueryViewProps<T>) {
   if (query.data === undefined) {
     if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-    return <ListSkeleton rows={rows} />
+    return <>{skeleton ?? <ListSkeleton rows={rows} />}</>
   }
   if (empty && isEmpty?.(query.data)) return <>{empty}</>
   return <>{children(query.data)}</>

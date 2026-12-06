@@ -8,6 +8,10 @@ export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" })
 }
 
+export function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+}
+
 export function formatShortTime(iso: string) {
   const d = new Date(iso)
   return d.toDateString() === new Date().toDateString()

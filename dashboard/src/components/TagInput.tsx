@@ -31,7 +31,7 @@ export function TagInput({ id, value, onChange, placeholder, normalize, invalidM
           {value.map((tag) => (
             <li key={tag} className="flex items-center gap-1 rounded-md bg-surface py-1 pl-2 pr-1 text-xs">
               {tag}
-              <button type="button" className="rounded p-0.5 text-muted hover:text-ink" aria-label={`Remove ${tag}`} onClick={() => onChange(value.filter((t) => t !== tag))}>
+              <button type="button" className="rounded p-1 text-muted transition-[transform,color] duration-150 hover:text-ink motion-safe:active:scale-90" aria-label={`Remove ${tag}`} onClick={() => onChange(value.filter((t) => t !== tag))}>
                 <X className="size-3" />
               </button>
             </li>

@@ -35,13 +35,13 @@ export function KpiCards() {
             <p className="text-[13px] text-muted">{label}</p>
             {query.data ? (
               <>
-                <p className="mt-1 text-2xl font-semibold">{query.data.current[key].toLocaleString()}</p>
-                <p className="text-xs text-muted">{delta(query.data.current[key], query.data.previous[key])}</p>
+                <p className="mt-1 font-display text-2xl font-semibold tabular-nums tracking-tight">{query.data.current[key].toLocaleString()}</p>
+                <p className="text-xs tabular-nums text-muted">{delta(query.data.current[key], query.data.previous[key])}</p>
               </>
             ) : (
               <>
-                <Skeleton className="mt-2 h-7 w-16" />
-                <Skeleton className="mt-2 h-3 w-24" />
+                <Skeleton className="mt-1 h-8 w-16" />
+                <Skeleton className="my-0.5 h-3 w-24" />
               </>
             )}
           </Card>

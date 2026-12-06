@@ -1,9 +1,10 @@
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { Note } from "@/components/FormBits"
+import { FormRow } from "@/components/FormLayout"
 import { EmptyState, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
-import { Card, CardHeader } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Dialog } from "@/components/ui/dialog"
 import type { Tables } from "@/types/db"
 import { ProductForm } from "./ProductForm"
@@ -12,42 +13,48 @@ import { MAX_ACTIVE_PRODUCTS, useProducts } from "./useProducts"
 
 export function ProductsTab() {
   const query = useProducts()
-  const [editing, setEditing] = useState<Tables<"products"> | "new" | null>(null)
+  // The target outlives `open`, so the form stays put while the dialog animates out.
+  const [editing, setEditing] = useState<Tables<"products"> | "new">("new")
+  const [open, setOpen] = useState(false)
+  const edit = (target: Tables<"products"> | "new") => {
+    setEditing(target)
+    setOpen(true)
+  }
   const activeCount = query.data?.filter((p) => p.active).length ?? 0
   const room = activeCount < MAX_ACTIVE_PRODUCTS
   const add = (
-    <Button size="sm" disabled={!query.data} onClick={() => setEditing("new")}>
+    <Button size="sm" disabled={!query.data} onClick={() => edit("new")}>
       <Plus />
       Add product
     </Button>
   )
   return (
-    <div className="space-y-3">
-      {!room && <Note>You have {activeCount} active products. The limit is {MAX_ACTIVE_PRODUCTS}. Turn one off to activate another.</Note>}
-      <Card>
-        <CardHeader title="Products" action={add} />
-        <QueryView
-          query={query}
-          isEmpty={(d) => d.length === 0}
-          empty={<EmptyState title="No products yet" hint="Add what you sell so the agent can recommend it." action={add} />}
-        >
-          {(products) => (
-            <ul className="divide-y">
-              {products.map((p) => (
-                <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => setEditing(p)} />
-              ))}
-            </ul>
-          )}
-        </QueryView>
-      </Card>
-      <Dialog title={editing === "new" ? "Add product" : "Edit product"} open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        {editing !== null && (
-          <ProductForm
-            product={editing === "new" ? null : editing}
-            canActivate={room || (editing !== "new" && editing.active)}
-            onDone={() => setEditing(null)}
-          />
-        )}
+    <div className="max-w-[960px]">
+      <FormRow title="Products" hint={query.data ? `${activeCount} of ${MAX_ACTIVE_PRODUCTS} active` : "What your agent sells."} action={add}>
+        {!room && <Note>You have {activeCount} active products. The limit is {MAX_ACTIVE_PRODUCTS}. Turn one off to activate another.</Note>}
+        <Card>
+          <QueryView
+            query={query}
+            isEmpty={(d) => d.length === 0}
+            empty={<EmptyState title="No products yet" hint="Add what you sell so the agent can recommend it." />}
+          >
+            {(products) => (
+              <ul className="divide-y">
+                {products.map((p) => (
+                  <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => edit(p)} />
+                ))}
+              </ul>
+            )}
+          </QueryView>
+        </Card>
+      </FormRow>
+      <Dialog title={editing === "new" ? "Add product" : "Edit product"} open={open} onOpenChange={setOpen}>
+        <ProductForm
+          key={editing === "new" ? "new" : editing.id}
+          product={editing === "new" ? null : editing}
+          canActivate={room || (editing !== "new" && editing.active)}
+          onDone={() => setOpen(false)}
+        />
       </Dialog>
     </div>
   )

@@ -1,8 +1,11 @@
-import { Pencil, Trash2 } from "lucide-react"
+import { Package, Pencil, Trash2 } from "lucide-react"
+import { useState } from "react"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { FormError } from "@/components/FormBits"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { cn } from "@/lib/utils"
 import type { Tables } from "@/types/db"
 import { goalLabel } from "./labels"
 import { useDeleteProduct, useUpdateProduct } from "./useProducts"
@@ -12,9 +15,13 @@ type Props = { product: Tables<"products">; canActivate: boolean; onEdit: () => 
 export function ProductRow({ product, canActivate, onEdit }: Props) {
   const update = useUpdateProduct()
   const remove = useDeleteProduct()
+  const [confirming, setConfirming] = useState(false)
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <div className="min-w-0 flex-1 basis-48">
+    <li className="flex items-center gap-3 px-4 py-3">
+      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-muted">
+        <Package className="size-4" />
+      </span>
+      <div className={cn("min-w-0 flex-1 transition-opacity duration-150", !product.active && "opacity-60")}>
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{product.name}</span>
           {product.next_step && <Badge variant="outline">{goalLabel(product.next_step)}</Badge>}
@@ -36,10 +43,18 @@ export function ProductRow({ product, canActivate, onEdit }: Props) {
         size="icon"
         aria-label={`Delete ${product.name}`}
         disabled={remove.isPending}
-        onClick={() => window.confirm(`Delete ${product.name}?`) && remove.mutate(product.id)}
+        onClick={() => setConfirming(true)}
       >
         <Trash2 />
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Delete ${product.name}?`}
+        description="The agent will stop recommending it. This cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={() => remove.mutate(product.id)}
+      />
     </li>
   )
 }

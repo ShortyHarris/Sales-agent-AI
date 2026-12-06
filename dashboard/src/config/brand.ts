@@ -1,5 +1,5 @@
-// Product name and logo are not decided yet. Change them here only.
+// Product name is not decided yet. Change the name and logo here only.
 export const brand = {
   name: "Agent",
-  markClassName: "h-5 w-5 rounded-[5px] bg-ink",
+  logo: "/logo.png",
 } as const

@@ -1,5 +1,5 @@
 import { CopySnippet } from "@/components/CopySnippet"
-import { Card, CardHeader } from "@/components/ui/card"
+import { FormRow } from "@/components/FormLayout"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { widgetSnippet } from "@/lib/widget"
@@ -25,40 +25,33 @@ export function InstallSection() {
   const { account } = useAccount()
   const snippet = widgetSnippet(account.widget_key)
   return (
-    <div className="max-w-2xl space-y-4">
-      <Card>
-        <CardHeader title="Install" />
-        <div className="p-4">
-          <Tabs defaultValue="html">
-            <TabsList>
-              {platforms.map((p) => (
-                <TabsTrigger key={p.id} value={p.id}>
-                  {p.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+    <div className="max-w-[960px] divide-y">
+      <FormRow title="Install" hint="Add the chat to your website.">
+        <Tabs defaultValue="html">
+          <TabsList>
             {platforms.map((p) => (
-              <TabsContent key={p.id} value={p.id} className="space-y-3">
-                <CopySnippet code={snippet} />
-                <ol className="list-decimal space-y-1 pl-5">
-                  {p.steps.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ol>
-              </TabsContent>
+              <TabsTrigger key={p.id} value={p.id}>
+                {p.label}
+              </TabsTrigger>
             ))}
-          </Tabs>
-        </div>
-      </Card>
-      <Card>
-        <CardHeader title="Check connection" />
-        <div className="p-4">
-          <ConnectionCheck />
-        </div>
-      </Card>
-      <Card>
-        <CardHeader title="Control where it shows" />
-        <ul className="list-disc space-y-2 py-4 pl-9 pr-4">
+          </TabsList>
+          {platforms.map((p) => (
+            <TabsContent key={p.id} value={p.id} className="space-y-3">
+              <CopySnippet code={snippet} />
+              <ol className="list-decimal space-y-1 pl-5">
+                {p.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </TabsContent>
+          ))}
+        </Tabs>
+      </FormRow>
+      <FormRow title="Check connection" hint="See whether chats are arriving.">
+        <ConnectionCheck />
+      </FormRow>
+      <FormRow title="Control where it shows" hint="Optional tweaks for developers.">
+        <ul className="list-disc space-y-2 pl-5">
           <li>
             Hide it on one page: add <code className={code}>{'<meta name="sa-widget" content="off">'}</code> to that page.
           </li>
@@ -70,7 +63,7 @@ export function InstallSection() {
             Delay the page bubble: add <code className={code}>data-delay="4"</code> to the script tag (seconds).
           </li>
         </ul>
-      </Card>
+      </FormRow>
     </div>
   )
 }

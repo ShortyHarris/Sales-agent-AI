@@ -8,7 +8,7 @@ export function InboxPage() {
   const { threadId } = useParams()
   return (
     <div className="flex h-full min-h-0">
-      <div className={cn("w-full shrink-0 border-r md:w-[300px]", threadId && "hidden md:block")}>
+      <div className={cn("w-full shrink-0 border-r md:w-[320px]", threadId && "hidden md:block")}>
         <ThreadList selectedId={threadId} />
       </div>
       {threadId ? (

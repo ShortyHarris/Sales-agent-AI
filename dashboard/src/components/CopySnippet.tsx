@@ -22,9 +22,11 @@ export function CopySnippet({ code }: { code: string }) {
       </pre>
       <div className="flex items-center justify-end gap-2 border-t px-2 py-1.5">
         {state === "failed" && <span className="text-xs text-danger">Copy failed. Select the text instead.</span>}
-        <Button variant="outline" size="sm" onClick={() => void copy()}>
-          {state === "copied" ? <Check /> : <Copy />}
-          {state === "copied" ? "Copied" : "Copy"}
+        <Button variant="outline" size="sm" className="min-w-[92px]" onClick={() => void copy()}>
+          <span key={state} className="flex items-center gap-2 duration-150 animate-in fade-in-0 zoom-in-95">
+            {state === "copied" ? <Check /> : <Copy />}
+            {state === "copied" ? "Copied" : "Copy"}
+          </span>
         </Button>
       </div>
     </div>

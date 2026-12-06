@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { accountKey, unwrap } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
+import { STARTED, STARTED_ROLE } from "@/lib/threads"
 
 export type InboxTab = "all" | "leads" | "human" | "closed"
 
@@ -18,7 +19,9 @@ export function useThreads(tab: InboxTab, search: string, limit: number) {
     queryFn: async () => {
       let query = supabase
         .from("threads")
-        .select("*, messages(content, role, created_at), approvals(id, kind, status, payload, created_at)")
+        .select(`*, messages(content, role, created_at), approvals(id, kind, status, payload, created_at), ${STARTED}`)
+        .eq(STARTED_ROLE, "user")
+        .limit(1, { referencedTable: "started" })
         .eq("account_id", account.id)
         .neq("messages.role", "system")
         .order("updated_at", { ascending: false })

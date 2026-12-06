@@ -1,5 +1,6 @@
 import { fetchAll } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
+import { STARTED, STARTED_ROLE } from "@/lib/threads"
 
 export type Kpis = { conversations: number; leads: number; hotLeads: number; needsHuman: number }
 
@@ -10,7 +11,13 @@ function count(result: { count: number | null; error: { message: string } | null
 
 export async function fetchKpis(accountId: string, from: string, to: string): Promise<Kpis> {
   const threads = () =>
-    supabase.from("threads").select("id", { count: "exact", head: true }).eq("account_id", accountId).gte("created_at", from).lt("created_at", to)
+    supabase
+      .from("threads")
+      .select(`id, ${STARTED}`, { count: "exact", head: true })
+      .eq("account_id", accountId)
+      .eq(STARTED_ROLE, "user")
+      .gte("created_at", from)
+      .lt("created_at", to)
   const leads = () =>
     supabase
       .from("approvals")

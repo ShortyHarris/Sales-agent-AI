@@ -37,7 +37,7 @@ export function KnowledgeForm({ build, onAdded, children }: Props) {
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="space-y-3">
+    <form onSubmit={(e) => void submit(e)} noValidate className="space-y-3">
       {children}
       <FormError error={error} />
       <div className="flex justify-end">

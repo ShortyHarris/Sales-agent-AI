@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { accountKey, fetchAll } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
+import { STARTED, STARTED_ROLE } from "@/lib/threads"
 
 const DAYS = 30
 
@@ -20,8 +21,10 @@ export function useConversationsPerDay() {
       const rows = await fetchAll((a, b) =>
         supabase
           .from("threads")
-          .select("created_at")
+          .select(`created_at, ${STARTED}`)
           .eq("account_id", account.id)
+          .eq(STARTED_ROLE, "user")
+          .limit(1, { referencedTable: "started" })
           .gte("created_at", dates[0]!.toISOString())
           .order("created_at")
           .order("id")

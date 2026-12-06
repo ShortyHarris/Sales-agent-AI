@@ -8,7 +8,7 @@ import { formatShortTime } from "@/lib/format"
 export function UnansweredQuestions() {
   const query = useKbGaps(5)
   return (
-    <Card>
+    <Card className="flex flex-col">
       <CardHeader
         title="Questions the agent could not answer"
         action={
@@ -36,9 +36,9 @@ export function UnansweredQuestions() {
           <ul className="divide-y">
             {gaps.map((gap) => (
               <li key={gap.id}>
-                <Link to="/agent/gaps" className="flex items-start gap-3 px-4 py-3 hover:bg-surface">
-                  <span className="min-w-0 flex-1 break-words">{gap.question}</span>
-                  <span className="shrink-0 text-xs text-muted">{formatShortTime(gap.created_at)}</span>
+                <Link to="/agent/gaps" className="flex items-baseline gap-3 px-4 py-3 -outline-offset-2 hover:bg-surface active:bg-surface">
+                  <span className="line-clamp-2 min-w-0 flex-1 break-words">{gap.question}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">{formatShortTime(gap.created_at)}</span>
                 </Link>
               </li>
             ))}

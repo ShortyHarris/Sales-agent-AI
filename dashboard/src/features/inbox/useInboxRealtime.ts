@@ -26,6 +26,11 @@ export function useInboxRealtime() {
           refresh("thread", threadId)
         }
         refresh("threads")
+        // A thread starts counting with its first visitor message.
+        if (payload.new["role"] === "user") {
+          refresh("kpis")
+          refresh("per-day")
+        }
       })
       .subscribe()
     return () => void supabase.removeChannel(channel)

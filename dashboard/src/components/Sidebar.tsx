@@ -1,11 +1,9 @@
-import { Bot, Inbox, LayoutDashboard, LogOut, Settings } from "lucide-react"
+import { Bot, Inbox, LayoutDashboard, Settings } from "lucide-react"
 import { NavLink } from "react-router-dom"
 import { AccountSwitcher } from "@/features/auth/AccountSwitcher"
-import { useUser } from "@/features/auth/AuthProvider"
-import { supabase } from "@/lib/supabase"
+import { UserMenu } from "@/features/auth/UserMenu"
 import { cn } from "@/lib/utils"
 import { BrandMark } from "./BrandMark"
-import { Button } from "./ui/button"
 
 const links = [
   { to: "/overview", label: "Overview", icon: LayoutDashboard },
@@ -15,34 +13,37 @@ const links = [
 ]
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const user = useUser()
   return (
     <div className="flex h-full flex-col gap-4 p-3">
-      <div className="px-2 pt-1">
+      <div className="flex h-8 items-center px-2">
         <BrandMark />
       </div>
       <AccountSwitcher onNavigate={onNavigate} />
-      <nav aria-label="Main" className="space-y-0.5">
+      <nav aria-label="Main" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
         {links.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             onClick={onNavigate}
+            draggable={false}
             className={({ isActive }) =>
-              cn("flex items-center gap-2 rounded-lg px-2 py-2 font-medium", isActive ? "bg-surface text-ink" : "text-muted hover:bg-surface hover:text-ink")
+              cn(
+                "group flex h-9 select-none items-center gap-2.5 rounded-lg px-2.5 font-medium transition-[transform,background-color,color] duration-150 ease-out -outline-offset-2 motion-safe:active:scale-[0.98]",
+                isActive ? "bg-surface text-ink" : "text-muted hover:bg-surface/60 hover:text-ink",
+              )
             }
           >
-            <Icon className="size-4" />
-            {label}
+            {({ isActive }) => (
+              <>
+                <Icon className={cn("size-4 transition-colors duration-150", isActive && "text-[var(--accent-mark)]")} />
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto space-y-1 border-t pt-3">
-        <p className="truncate px-2 text-xs text-muted">{user.email}</p>
-        <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => void supabase.auth.signOut()}>
-          <LogOut />
-          Log out
-        </Button>
+      <div className="border-t pt-3">
+        <UserMenu />
       </div>
     </div>
   )
