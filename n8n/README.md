@@ -28,6 +28,8 @@ Retired: `KB Index Document` (MFxRM5Gin5Rb3Tw5) is archived in n8n; the KB Inges
 4. Websites and sitemaps stop at `awaiting_review` with the found pages in `crawl_options.discovered`. The dashboard inserts the chosen pages as child rows, each learned on its own; the parent shows the total.
 5. On a weekly refresh, a website only adds pages that were never offered before, so pages unticked in review stay out.
 
+Pages built with JavaScript (the server sends an empty shell such as `<div id="root"></div>`) are read through Jina Reader's free tier (`r.jina.ai`, about 20 pages a minute, no key). The worker only uses it when the normal read finds almost no text, and retries with a pause when Jina is busy. Only public page addresses are sent there. To move off it, run Browserless next to n8n (needs about 2 GB RAM) and point `render()` in `HTML To Text` and `Discover Pages` at it.
+
 Gemini (`7MySMwB2c4OqxOPi`) does embeddings (`gemini-embedding-001`, 1536 dimensions), topic labels and answers (`gemini-3.1-flash-lite`). The Preview and Exam `Check Member` nodes hold the Supabase publishable key, which is public by design; RLS decides membership.
 
 ## Re-exporting

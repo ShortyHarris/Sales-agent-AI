@@ -12,6 +12,7 @@ type Found = { url: string; title?: string }
 const LOW_VALUE: [RegExp, string][] = [
   [/\/(blog|news|press|article|post)s?(\/|$)/i, "Blog or news pages rarely help close a sale"],
   [/\/(privacy|terms|legal|cookie|imprint|gdpr)/i, "Legal boilerplate"],
+  [/\/(log-?in|sign-?in|sign-?up|register|forgot)(\/|$)/i, "Sign-in pages have nothing to learn"],
 ]
 const lowValue = (url: string) => LOW_VALUE.find(([re]) => re.test(url))?.[1] ?? null
 
