@@ -1,6 +1,36 @@
 # n8n workflows
 
-- **KB Ingest** (`POST /webhook/kb-ingest`): called by the `kb_enqueue_document` database trigger with `{document_id}` and header `x-kb-secret`. Replies 202, runs the worker, and marks the item failed with a plain-language reason on error.
-- **KB Ingest Worker**: sub-workflow that reads a file, page, website, text or Q&A item, cleans and splits it, saves what the agent learned, labels topics and logs spend.
+Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow.
 
-Setup needed once: create the Vault secret `kb_ingest_secret`, create an n8n Header Auth credential (`x-kb-secret`) with the same value, and set it on the KB Ingest webhook. `n8n/sdk/` holds the source definitions used to generate the worker nodes (not importable as-is).
+| Workflow | ID | Purpose |
+|---|---|---|
+| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config |
+| Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation |
+| Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
+| Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
+| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price and checkout links |
+| Escalate to Human (agent tool) | VLG1QiOrZvhKENDn | Marks thread escalated, creates pending approval |
+| KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account (hybrid: meaning + keywords, `match_kb_chunks`) |
+| KB Ingest | xWC7Zq94LMm3nDOE | POST /webhook/kb-ingest: called by the `kb_enqueue_document` database trigger. Checks the `x-kb-secret` header against Vault, runs the worker, and on error marks the item `failed` with a plain-language reason |
+| KB Ingest Worker | 6M5Kpax8qu4AbhnA | Sub-workflow: reads one item (PDF, TXT/CSV/DOCX text, web page, website or sitemap discovery, text, Q&A), cleans and splits it, embeds with Gemini, saves to `kb_chunks`, labels topics and warnings, logs activity and spend |
+| KB Answer | Trnd7GrnKs7POKVe | Sub-workflow: answers one question from an account's knowledge only, with sources. No thread, message, spend or gap. Has a Manual Test trigger for the editor |
+| KB Preview | DBUiy3qYwGDJn9X0 | POST /webhook/kb-preview: dashboard Try it. Checks the caller's Supabase token is a member of the account, then calls KB Answer |
+| KB Exam | MFm1EfuAvPMzyhc3 | POST /webhook/kb-exam: runs every saved exam question through KB Answer, grades against the must-mention words, saves results |
+| KB Refresh | yOv4jnzYjPPS2NqB | Daily 03:17 UTC: `kb_queue_refresh()` re-queues weekly web pages and websites last read 7+ days ago |
+
+Retired: `KB Index Document` (MFxRM5Gin5Rb3Tw5) is archived in n8n; the KB Ingest pair replaces it.
+
+## Knowledge pipeline
+
+1. The dashboard inserts or updates a `documents` row with status `pending`.
+2. The `kb_enqueue_document` trigger posts `{ document_id }` to `/webhook/kb-ingest` with the Vault secret `kb_ingest_secret` in `x-kb-secret`.
+3. KB Ingest answers 202 at once and runs KB Ingest Worker, which moves the row through `reading`, `learning` and `indexed`, or `failed` with a reason the dashboard shows as is.
+4. Websites and sitemaps stop at `awaiting_review` with the found pages in `crawl_options.discovered`. The dashboard inserts the chosen pages as child rows, each learned on its own; the parent shows the total.
+5. On a weekly refresh, a website only adds pages that were never offered before, so pages unticked in review stay out.
+
+Gemini (`7MySMwB2c4OqxOPi`) does embeddings (`gemini-embedding-001`, 1536 dimensions), topic labels and answers (`gemini-3.1-flash-lite`). The Preview and Exam `Check Member` nodes hold the Supabase publishable key, which is public by design; RLS decides membership.
+
+## Re-exporting
+
+Files here were exported on 2026-12-05 (KB workflows on 2026-12-06) via the n8n MCP connector (name, nodes, connections, settings). Import with n8n > Import from File. After changing a workflow in n8n, download it again and overwrite the file here.
+Exports hold credential names and IDs only, not the secrets themselves. Still check there are no API keys pasted into node parameters before you commit.

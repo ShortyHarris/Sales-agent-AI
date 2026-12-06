@@ -1,0 +1,564 @@
+{
+  "name": "KB Exam (dashboard)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Exam Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Request": {
+      "main": [
+        [
+          {
+            "node": "Valid Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Request?": {
+      "main": [
+        [
+          {
+            "node": "Check Member",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Member": {
+      "main": [
+        [
+          {
+            "node": "Is Member?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Member?": {
+      "main": [
+        [
+          {
+            "node": "Load Questions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Denied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Questions": {
+      "main": [
+        [
+          {
+            "node": "Has Questions?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Questions?": {
+      "main": [
+        [
+          {
+            "node": "Answer Each Question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Each Question": {
+      "main": [
+        [
+          {
+            "node": "Grade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grade": {
+      "main": [
+        [
+          {
+            "node": "Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Result": {
+      "main": [
+        [
+          {
+            "node": "Log Exam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Exam": {
+      "main": [
+        [
+          {
+            "node": "Respond Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "a2783415-a876-41da-a60d-30d8c88d008d",
+      "name": "Exam Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kb-exam",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "124c916c-cab6-4668-894e-160e75074821"
+    },
+    {
+      "id": "26af12a6-c246-427d-8c75-fac9718ec99b",
+      "name": "Read Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nconst b = j.body || {};\nconst h = j.headers || {};\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst auth = String(h.authorization || '');\nconst account = String(b.account_id || '');\nconst question = String(b.question || '').trim().slice(0, 1000);\nconst product = b.product_id && UUID.test(String(b.product_id)) ? String(b.product_id) : '';\nconst needsQuestion = false;\nconst ok = /^Bearer\\s+\\S+$/.test(auth) && UUID.test(account) && (!needsQuestion || question.length > 0);\nreturn [{ json: { ok: ok, auth: auth, account_id: account, question: question, product_id: product } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "6d6e6544-d815-4b4e-ac71-7171dc656ffa",
+      "name": "Valid Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "9ce16fd1-f09f-4dc9-b49f-e645bc5e933b",
+      "name": "Check Member",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_q0KSKIXdJ5ZV57YTngvQxQ_lpIypNYk"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $json.auth }}"
+            }
+          ]
+        },
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/accounts?id=eq.{{ $json.account_id }}&select=id,name"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2b435da7-4596-4fb2-9e7c-c487579f34dc",
+      "name": "Is Member?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "2c396abf-861e-4014-a1c6-4dfa4b8317cd",
+      "name": "Load Questions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_exam_questions?account_id=eq.{{ $('Read Request').first().json.account_id }}&select=id,question,must_mention,product_id&order=created_at&limit=25"
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "4753b6de-fa24-4a88-bf4d-cdba9841c00c",
+      "name": "Has Questions?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "4cc41db8-d44a-4552-a4a0-e4583854a3e1",
+      "name": "Answer Each Question",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Trnd7GrnKs7POKVe"
+        },
+        "workflowInputs": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "account_id",
+              "id": "account_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "account_name",
+              "id": "account_name",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "question",
+              "id": "question",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "product_id",
+              "id": "product_id",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "account_id": "={{ $('Read Request').first().json.account_id }}",
+            "account_name": "={{ $('Check Member').first().json.name }}",
+            "product_id": "={{ $json.product_id || '' }}",
+            "question": "={{ $json.question }}"
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b7a5230f-0fd6-478e-8363-dbaab87b0042",
+      "name": "Grade",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const qs = $('Load Questions').all().map(function (i) { return i.json; });\nconst ans = $input.all().map(function (i) { return i.json; });\nconst norm = function (s) { return String(s || '').toLowerCase().replace(/\\s+/g, ' '); };\nconst out = qs.map(function (q, i) {\n  const a = ans[i] || {};\n  const answer = a.error ? 'Your agent could not answer this one. Try again.' : String(a.answer || '');\n  const words = (q.must_mention || []).filter(Boolean);\n  const known = !a.error && a.known !== false;\n  const pass = known && words.every(function (w) { return norm(answer).indexOf(norm(w)) >= 0; });\n  return { json: { id: q.id, result: pass ? 'pass' : 'fail', answer: answer.slice(0, 2000) } };\n});\nreturn out;\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "dd5a6523-df35-489c-a487-beb3a36b118e",
+      "name": "Save Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ last_result: $json.result, last_answer: $json.answer, last_run_at: new Date().toISOString() }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_exam_questions?id=eq.{{ $json.id }}&account_id=eq.{{ $('Read Request').first().json.account_id }}"
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "257dea0d-b745-4b2d-9e01-8dcad0412342",
+      "name": "Log Exam",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2400,
+        0
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ account_id: $('Read Request').first().json.account_id, kind: 'exam', message: 'Exam: ' + $('Grade').all().filter(function (i) { return i.json.result === 'pass'; }).length + ' of ' + $('Grade').all().length + ' passed' }) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_activity"
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "a0fa3de3-048b-40f8-89e0-fd1f2dd07aff",
+      "name": "Respond Score",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ score: $('Grade').all().filter(function (i) { return i.json.result === \"pass\"; }).length / Math.max(1, $('Grade').all().length), results: $('Grade').all().map(function (i) { return i.json; }) }) }}"
+      }
+    },
+    {
+      "id": "9a9124c1-8876-42b2-9946-e3a45d0d1550",
+      "name": "Respond Empty",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1680,
+        200
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ score: 0, results: [] }) }}"
+      }
+    },
+    {
+      "id": "8c7b5ba9-74d0-4890-abad-4677e9e18dca",
+      "name": "Respond Denied",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        200
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 401
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: \"Please sign in again, or check you can access this account.\" }) }}"
+      }
+    },
+    {
+      "id": "32b984ad-1255-4205-8c0b-68353c068e48",
+      "name": "Respond Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: \"Missing account.\" }) }}"
+      }
+    }
+  ]
+}

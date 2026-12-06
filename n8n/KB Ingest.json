@@ -1,0 +1,355 @@
+{
+  "name": "KB Ingest",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Accept": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Run Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Worker": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Map Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Error": {
+      "main": [
+        [
+          {
+            "node": "Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KB Ingest Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check Secret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Secret": {
+      "main": [
+        [
+          {
+            "node": "Secret OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret OK?": {
+      "main": [
+        [
+          {
+            "node": "Accept",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "f7972f7d-950e-468b-aacb-6fe09bd42c17",
+      "name": "KB Ingest Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kb-ingest",
+        "responseMode": "responseNode",
+        "authentication": "none"
+      },
+      "webhookId": "1ae1345a-b5ce-4115-8911-2e0f9b62aa25"
+    },
+    {
+      "id": "c4f667d9-0265-48a0-8495-b3bafee73515",
+      "name": "Accept",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 202
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: true }) }}"
+      }
+    },
+    {
+      "id": "d4abacf5-599a-4313-9117-7161c267d835",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const j = $('KB Ingest Webhook').first().json;\nconst b = j.body || {};\nconst id = String(b.document_id || '').trim();\nif (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('KB: Missing document id.');\nreturn [{ json: { document_id: id } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "c6f763d4-6ac2-441f-9a97-a424c9cbcb50",
+      "name": "Run Worker",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "6M5Kpax8qu4AbhnA"
+        },
+        "workflowInputs": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "document_id",
+              "id": "document_id",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "document_id": "={{ $json.document_id }}"
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c86dd5ec-ddcb-4af3-b7b4-39d743f58b68",
+      "name": "Map Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const j = $input.first().json || {};\nconst raw = typeof j.error === 'string' ? j.error : JSON.stringify(j.error || j);\nconst id = $('Normalize').first().json.document_id;\nlet msg = 'Something went wrong while learning this. Try again, or contact support if it keeps happening.';\nconst m = raw.match(/KB: ([^\"\\\\]+)/);\nif (m) msg = m[1].replace(/\\s*\\[line \\d+\\]\\s*$/, '').trim();\nelse if (/ENOTFOUND|EAI_AGAIN|getaddrinfo|DNS|incorrect host|cannot be established/i.test(raw)) msg = 'We could not find that website. Check the link.';\nelse if (/ETIMEDOUT|ECONNABORTED|timed? ?out|took too long/i.test(raw)) msg = 'The website took too long to respond. Try again later.';\nelse if (/ECONNREFUSED|ECONNRESET|refused|closed unexpectedly|certificate|SSL|TLS/i.test(raw)) msg = 'We could not connect to that website securely. Check the link.';\nelse if (/\\b(401|403)\\b|forbidden|authorization failed/i.test(raw)) msg = 'This site blocks automated readers, so your agent could not read it.';\nelse if (/\\b429\\b|rate limit|quota|too many requests/i.test(raw)) msg = 'The service is busy right now. Please try again in a few minutes.';\nelse if (/too large|\\b413\\b/i.test(raw)) msg = 'This file is too large. Try a smaller file or split it up.';\nelse if (/object not found|\\b404\\b|could not be found/i.test(raw)) msg = 'We could not find the uploaded file. Please upload it again.';\nreturn [{ json: { document_id: id, message: msg.slice(0, 300) } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "2cb385d5-7ae6-44ca-990c-051600787dd5",
+      "name": "Mark Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1220,
+        120
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"failed\", error: $json.message }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $json.document_id }}&select=id,account_id,title"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "134d437d-2154-4e89-831f-ed1dd01a6f2b",
+      "name": "Log Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1460,
+        120
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($json.account_id ? [{ account_id: $json.account_id, document_id: $json.id, kind: \"failed\", message: \"Could not learn \" + $json.title }] : []) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_activity"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "94b9ca0e-6ccc-4afb-803f-b4bf34b5ad75",
+      "name": "Check Secret",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        200,
+        -200
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ p_secret: String(($json.headers || {})['x-kb-secret'] || '') }) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/kb_check_ingest_secret"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "0ec580da-7d19-4895-93f0-c93419f2d8fb",
+      "name": "Secret OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        -200
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "56a0ce2d-23a9-4f9a-a7a2-34d86b1e27a3",
+      "name": "Reject",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        -80
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 401
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'unauthorized' }) }}"
+      }
+    }
+  ]
+}

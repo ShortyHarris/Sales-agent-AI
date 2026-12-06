@@ -48,7 +48,9 @@ The current file was transcribed from the same generator's output and covers the
 
 | Item | What happens today |
 |---|---|
-| Knowledge indexing depends on the `KB Ingest` n8n workflow and a Vault secret `kb_ingest_secret` | Items stay `Queued` until the workflow is active and the secret exists. See `n8n/README.md`. |
+| Knowledge learning, Try it and the exam run on n8n (`KB Ingest`, `KB Preview`, `KB Exam`) | Live and active. If n8n is down, items stay `Queued` and Try it shows an error. See `n8n/README.md`. |
+| Exam grading is keyword based | An answer passes when the agent knew it and every must-mention word appears. Wording that means the same but uses other words fails. |
+| Knowledge answers use Gemini | The OpenRouter credential in n8n has no credits, so nothing knowledge-related uses it. |
 | `threads` and `messages` are not in the `supabase_realtime` publication | The subscription receives nothing. Polling covers it. |
 | Bucket `logos` has no `select` policy on `storage.objects` for members | The first logo upload should work. Replacing it is likely to fail. |
 | `account_members` policy only returns your own row, and has no email | Team lists only you. Invites are disabled. |

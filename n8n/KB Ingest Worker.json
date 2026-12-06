@@ -1,0 +1,1525 @@
+{
+  "name": "KB Ingest Worker",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Load Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Document": {
+      "main": [
+        [
+          {
+            "node": "Set Reading",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Reading": {
+      "main": [
+        [
+          {
+            "node": "Pick Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Route": {
+      "main": [
+        [
+          {
+            "node": "Route By Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Clean And Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Text File": {
+      "main": [
+        [
+          {
+            "node": "Plain Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plain Text": {
+      "main": [
+        [
+          {
+            "node": "Clean And Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Page": {
+      "main": [
+        [
+          {
+            "node": "HTML To Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML To Text": {
+      "main": [
+        [
+          {
+            "node": "Clean And Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Content": {
+      "main": [
+        [
+          {
+            "node": "Clean And Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Pages": {
+      "main": [
+        [
+          {
+            "node": "Discover Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover Pages": {
+      "main": [
+        [
+          {
+            "node": "Is Refresh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parent Learning": {
+      "main": [
+        [
+          {
+            "node": "Add New Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add New Pages": {
+      "main": [
+        [
+          {
+            "node": "Refresh Existing Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Discovered Pages": {
+      "main": [
+        [
+          {
+            "node": "Log Discovery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Source": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Text File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load Pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Refresh?": {
+      "main": [
+        [
+          {
+            "node": "Parent Learning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Discovered Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean And Chunk": {
+      "main": [
+        [
+          {
+            "node": "Unchanged?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unchanged?": {
+      "main": [
+        [
+          {
+            "node": "Mark Unchanged",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Learning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Unchanged": {
+      "main": [
+        [
+          {
+            "node": "Log No Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Learning": {
+      "main": [
+        [
+          {
+            "node": "Make Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Batches": {
+      "main": [
+        [
+          {
+            "node": "Embed Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed Chunks": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Facts": {
+      "main": [
+        [
+          {
+            "node": "Build Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Finalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize": {
+      "main": [
+        [
+          {
+            "node": "Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Result": {
+      "main": [
+        [
+          {
+            "node": "Log Spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Spend": {
+      "main": [
+        [
+          {
+            "node": "Log Learned",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Facts": {
+      "main": [
+        [
+          {
+            "node": "Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify": {
+      "main": [
+        [
+          {
+            "node": "Find Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "f6d10fea-c489-4534-a9b2-acb1750d84e1",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "document_id",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c66a91f1-9bdb-4059-aaae-87b8e4cd6d9d",
+      "name": "Load Document",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $json.document_id }}&select=*,accounts(name),products(name)"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "9ff6c501-e869-496a-a752-778471b3c695",
+      "name": "Set Reading",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        500,
+        200
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"reading\", error: null }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "c4bcd305-61c3-4acf-a750-f1d9ccfd07f4",
+      "name": "Pick Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nlet route = 'text';\nif (d.source_type === 'file') {\n  if (d.content) route = 'text';\n  else if ((d.mime || '').indexOf('pdf') >= 0 || /\\.pdf$/i.test(d.title)) route = 'pdf';\n  else route = 'plain';\n} else if (d.source_type === 'url') route = 'url';\nelse if (d.source_type === 'crawl' || d.source_type === 'sitemap') route = 'crawl';\nreturn [{ json: { route: route } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "4699a67d-7382-4082-acaa-c3d520708bca",
+      "name": "Route By Source",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        980,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "pdf"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "plain"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "plain"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "url"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "url"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "crawl"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "crawl"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "text"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b21d2b45-a6eb-4fd2-9f9f-589921f4bef6",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1220,
+        200
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        },
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/storage/v1/object/knowledge/{{ encodeURI($(\"Load Document\").first().json.storage_path) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "0056b7c8-880d-4a06-bf62-cd93486fb68f",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1460,
+        200
+      ],
+      "parameters": {
+        "operation": "pdf"
+      }
+    },
+    {
+      "id": "eebc0299-0e66-4c4d-a3a6-94be674d9504",
+      "name": "PDF Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1700,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nconst text = String(j.text || '').trim();\nconst pages = Number(j.numpages || 1);\nif ((text.length < 100 && pages > 1) || text.length < 20) throw new Error('KB: This PDF looks scanned (images of text). Please upload a text PDF or paste the text.');\nreturn [{ json: { text: text } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "e6d37c3d-a42e-4fec-bde3-f507db8e71b0",
+      "name": "Download Text File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1940,
+        200
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        },
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/storage/v1/object/knowledge/{{ encodeURI($(\"Load Document\").first().json.storage_path) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "b13f6167-10cb-462f-9749-a78176ba1876",
+      "name": "Plain Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nlet text = String($input.first().json.data || '');\nconst isCsv = (d.mime || '').indexOf('csv') >= 0 || /\\.csv$/i.test(d.title);\nif (isCsv) {\n  const rows = [];\n  let row = [], cell = '', q = false;\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (q) { if (ch === '\"' && text[i + 1] === '\"') { cell += '\"'; i++; } else if (ch === '\"') q = false; else cell += ch; }\n    else if (ch === '\"') q = true;\n    else if (ch === ',') { row.push(cell); cell = ''; }\n    else if (ch === '\\n' || ch === '\\r') { if (ch === '\\r' && text[i + 1] === '\\n') i++; row.push(cell); cell = ''; if (row.some(function (c) { return c.trim(); })) rows.push(row); row = []; }\n    else cell += ch;\n  }\n  row.push(cell); if (row.some(function (c) { return c.trim(); })) rows.push(row);\n  const head = rows.shift() || [];\n  text = rows.map(function (r) { return head.map(function (h, i) { return r[i] && r[i].trim() ? h.trim() + ': ' + r[i].trim() : ''; }).filter(Boolean).join('; '); }).join('\\n\\n');\n}\nreturn [{ json: { text: text.trim() } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "61f59d06-36f6-498b-87b8-4cabf3ffedd8",
+      "name": "Fetch Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        500,
+        420
+      ],
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; KnowledgeBot/1.0)"
+            }
+          ]
+        },
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 25000
+        },
+        "sendHeaders": true,
+        "url": "={{ $(\"Load Document\").first().json.source_url }}"
+      }
+    },
+    {
+      "id": "32a9e2aa-f0f3-4f18-ad21-0b2bc842ef46",
+      "name": "HTML To Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst status = Number(r.statusCode || 200);\nif (status === 401 || status === 403 || status === 429) throw new Error('KB: This site blocks automated readers, so your agent could not read it.');\nif (status === 404) throw new Error('KB: That page was not found (error 404). Check the link.');\nif (status >= 400) throw new Error('KB: We could not open this page (error ' + status + '). Check the link.');\nconst ctype = String((r.headers || {})['content-type'] || '');\nif (ctype && !/html|text|xml/i.test(ctype)) throw new Error('KB: That link is not a web page. Upload the file instead.');\nconst decode = function (s) { return String(s).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#39;|&apos;/g, \"'\").replace(/&#x([0-9a-f]+);/gi, function (m, n) { return String.fromCharCode(parseInt(n, 16)); }).replace(/&#(\\d+);/g, function (m, n) { return String.fromCharCode(Number(n)); }); };\nlet html = String(r.data || r.body || '');\nconst tm = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);\nconst title = tm ? decode(tm[1]).replace(/\\s+/g, ' ').trim() : '';\nconst main = html.match(/<main[\\s>][\\s\\S]*?<\\/main>/i);\nif (main && main[0].replace(/<[^>]+>/g, '').trim().length > 200) html = main[0];\nhtml = html.replace(/<head[\\s\\S]*?<\\/head>/i, ' ')\n  .replace(/<(script|style|noscript|nav|header|footer|aside|form|svg|iframe|template)\\b[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .replace(/<!--[\\s\\S]*?-->/g, ' ')\n  .replace(/<(div|section)[^>]*(id|class)=\"[^\"]*(cookie|consent|gdpr)[^\"]*\"[^>]*>[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .replace(/<h([1-6])[^>]*>([\\s\\S]*?)<\\/h\\1>/gi, function (m, l, t) { return '\\n\\n' + '#'.repeat(Number(l)) + ' ' + t.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim() + '\\n'; })\n  .replace(/<li[^>]*>/gi, '\\n- ')\n  .replace(/<br\\s*\\/?>/gi, '\\n')\n  .replace(/<\\/(p|div|section|article|tr|ul|ol|table|li|dd|dt)>/gi, '\\n')\n  .replace(/<[^>]+>/g, ' ');\nconst text = decode(html).split('\\n').map(function (l) { return l.replace(/\\s+/g, ' ').trim(); }).join('\\n').replace(/^-\\n+(?=[^\\n-])/gm, '- ').replace(/^-\\s*$/gm, '').replace(/\\n{3,}/g, '\\n\\n').trim();\nif (text.replace(/\\s/g, '').length < 40) throw new Error('KB: This page has no readable text. It may need JavaScript to load.');\nreturn [{ json: { text: text, title: title } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "370cc03d-9412-43fa-9fca-f026546c2cb6",
+      "name": "Text Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nconst qs = (d.questions || []).filter(Boolean);\nlet text = String(d.content || '').trim();\nif (['qa', 'csv', 'gap', 'inbox_reply'].indexOf(d.source_type) >= 0 && text) {\n  text = 'Q: ' + d.title + '\\n' + (qs.length ? 'Also asked as: ' + qs.join('; ') + '\\n' : '') + 'A: ' + text;\n}\nreturn [{ json: { text: text } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "af0b0acc-271e-4010-a488-739e5c32515e",
+      "name": "Load Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1220,
+        420
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?parent_id=eq.{{ $(\"Load Document\").first().json.id }}&select=id,source_url,status"
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "d9409b00-5736-4384-b08a-cd61f1d7f9df",
+      "name": "Discover Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nconst kids = $('Load Pages').all().map(function (i) { return i.json; }).filter(function (k) { return k && k.id; });\nconst o = d.crawl_options || {};\nconst max = Math.min(50, Math.max(1, Number(o.max_pages || 25)));\nconst helpers = this.helpers;\nasync function get(u) {\n  try { const r = await helpers.httpRequest({ url: u, method: 'GET', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KnowledgeBot/1.0)' }, timeout: 20000 }); return typeof r === 'string' ? r : JSON.stringify(r); } catch (e) { return ''; }\n}\nconst ABS = /^(https?:)\\/\\/([^\\/?#]+)([^?#]*)(\\?[^#]*)?/i;\nfunction normPath(p) {\n  const out = [];\n  String(p || '/').split('/').forEach(function (s) { if (s === '..') out.pop(); else if (s !== '.' && s !== '') out.push(s); });\n  let r = '/' + out.join('/');\n  if (out.length && /\\/$/.test(String(p))) r += '/';\n  return r;\n}\nfunction parse(u, base) {\n  u = String(u || '').trim().replace(/&amp;/g, '&');\n  if (!u || /^(mailto|tel|javascript|data|ftp):/i.test(u)) return null;\n  if (/^\\/\\//.test(u)) u = (base ? base.protocol : 'https:') + u;\n  let m = u.match(ABS);\n  if (!m) {\n    if (!base || /^[a-z][a-z0-9+.-]*:/i.test(u)) return null;\n    let path;\n    if (u[0] === '/') path = u;\n    else if (u[0] === '?') path = base.path + u;\n    else path = base.path.replace(/[^\\/]*$/, '') + u;\n    m = (base.protocol + '//' + base.host + path).match(ABS);\n    if (!m) return null;\n  }\n  const host = m[2].toLowerCase();\n  const path = normPath(m[3]);\n  const query = m[4] && m[4].length > 1 ? m[4] : '';\n  return { protocol: m[1].toLowerCase(), host: host, hostname: host.replace(/:\\d+$/, '').replace(/^www\\./, ''), path: path, href: m[1].toLowerCase() + '//' + host + path + query };\n}\nconst start = parse(d.source_url);\nif (!start) throw new Error('KB: That link does not look right.');\nconst skipExt = /\\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|mp3|css|js|xml|ico|docx?|xlsx?|json|txt|rss)$/i;\nlet urls = [];\nif (d.source_type === 'sitemap') {\n  const xml = await get(start.href);\n  if (!xml) throw new Error('KB: We could not open that sitemap. Check the link.');\n  let locs = Array.from(xml.matchAll(/<loc>\\s*(?:<!\\[CDATA\\[)?\\s*([^<\\s\\]]+)/g)).map(function (m) { return m[1]; });\n  const subs = locs.filter(function (l) { return /\\.xml(\\.gz)?(\\?|$)/i.test(l); }).slice(0, 5);\n  if (subs.length) {\n    locs = locs.filter(function (l) { return !/\\.xml(\\.gz)?(\\?|$)/i.test(l); });\n    for (const s of subs) { const x = await get(s); locs = locs.concat(Array.from(x.matchAll(/<loc>\\s*(?:<!\\[CDATA\\[)?\\s*([^<\\s\\]]+)/g)).map(function (m) { return m[1]; })); }\n  }\n  urls = locs.map(function (l) { return parse(l); }).filter(Boolean);\n} else {\n  const links = function (html, base) {\n    const out = [];\n    for (const m of String(html).matchAll(/<a\\s[^>]*href\\s*=\\s*[\"']([^\"'#]*)/gi)) {\n      const p = parse(m[1], base);\n      if (p && p.hostname === start.hostname) out.push(p);\n    }\n    return out;\n  };\n  const first = await get(start.href);\n  if (!first) throw new Error('KB: We could not open that website. Check the link.');\n  urls = [start].concat(links(first, start));\n  const firstLevel = [];\n  const seen0 = {};\n  urls.forEach(function (u) { if (!seen0[u.href]) { seen0[u.href] = 1; firstLevel.push(u); } });\n  for (const u of firstLevel.slice(1, 9)) { urls = urls.concat(links(await get(u.href), u)); }\n}\nconst glob = function (p) { return new RegExp('^' + String(p).replace(/[.+?^$()|[\\]\\\\{}]/g, '\\\\$&').replace(/\\*/g, '.*') + '$', 'i'); };\nconst inc = (o.include || []).map(glob), exc = (o.exclude || []).map(glob);\nconst key = function (p) { const path = p.path.replace(/\\/index\\.(html?|php)$/i, '/'); return p.protocol + '//' + p.hostname + (path.length > 1 ? path.replace(/\\/+$/, '') : '/') + (p.href.indexOf('?') >= 0 ? p.href.slice(p.href.indexOf('?')) : ''); };\nconst seen = {}; const found = [];\nfor (const p of urls) {\n  if (p.hostname !== start.hostname || skipExt.test(p.path)) continue;\n  const k = key(p); if (seen[k]) continue; seen[k] = 1;\n  if (inc.length && !inc.some(function (r) { return r.test(p.path); })) continue;\n  if (exc.some(function (r) { return r.test(p.path); })) continue;\n  const segs = p.path.split('/').filter(Boolean);\n  if (segs.length && /^(index|default)\\.\\w+$/i.test(segs[segs.length - 1])) segs.pop();\n  const seg = segs.pop();\n  let title = p.hostname;\n  if (seg) { try { title = decodeURIComponent(seg); } catch (e) { title = seg; } title = title.replace(/\\.\\w+$/, '').replace(/[-_]+/g, ' ').trim().replace(/^./, function (c) { return c.toUpperCase(); }) || p.hostname; }\n  found.push({ url: p.href, title: title.slice(0, 120) });\n  if (found.length >= max) break;\n}\nif (!found.length) throw new Error('KB: We could not find any pages to read on that site.');\n// On a refresh, a page is new only if it was not offered before: pages the user unticked in review stay out.\nconst known = {};\nkids.forEach(function (k) { const p = parse(k.source_url); if (p) known[key(p)] = 1; });\n(Array.isArray(o.discovered) ? o.discovered : []).forEach(function (f) { const p = parse(f && f.url); if (p) known[key(p)] = 1; });\nconst fresh = found.filter(function (f) { return !known[key(parse(f.url))]; });\nreturn [{ json: { refresh: kids.length > 0, discovered: found, fresh: fresh } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "fa07a4b1-d2ef-4542-b4a3-dfc9d4c45f4f",
+      "name": "Is Refresh?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.refresh }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "0625bb67-0ce3-4b3c-a42d-5f78dec270ca",
+      "name": "Save Discovered Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1940,
+        420
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"awaiting_review\", error: null, crawl_options: Object.assign({}, $(\"Load Document\").first().json.crawl_options || {}, { discovered: $json.discovered }) }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "78f95e75-678f-4899-8348-a864afb7b74b",
+      "name": "Log Discovery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        260,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ account_id: $(\"Load Document\").first().json.account_id, document_id: $(\"Load Document\").first().json.id, kind: \"synced\", message: \"Found \" + $(\"Discover Pages\").first().json.discovered.length + \" pages on \" + $(\"Load Document\").first().json.title + \". Choose which to learn.\" }) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_activity"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "87ae39d8-ed5d-47f6-a52d-4103fc9fb52c",
+      "name": "Parent Learning",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        500,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"learning\", error: null, crawl_options: Object.assign({}, $(\"Load Document\").first().json.crawl_options || {}, { discovered: $json.discovered, last_new_pages: $json.fresh.length }) }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "2398cd3e-6c1a-47b0-92ed-5f5b8adc0e58",
+      "name": "Add New Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        740,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($(\"Discover Pages\").first().json.fresh.map(function (f) { return { account_id: $(\"Load Document\").first().json.account_id, product_id: $(\"Load Document\").first().json.product_id, parent_id: $(\"Load Document\").first().json.id, source_type: \"url\", title: f.title, source_url: f.url, linkable: $(\"Load Document\").first().json.linkable, status: \"pending\" }; })) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents"
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "772e2804-5466-492f-9e42-f54ae58323ab",
+      "name": "Refresh Existing Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        980,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"pending\", error: null }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?parent_id=eq.{{ $(\"Load Document\").first().json.id }}&status=in.(indexed,failed)&select=id"
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "9ab58d75-9a2b-4dc3-9703-d089f6715e95",
+      "name": "Clean And Chunk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        640
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nconst inp = $input.first().json;\nlet text = String(inp.text || '').replace(/\\r/g, '').replace(/[ \\t]+/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();\nconst lines = text.split('\\n'); const counts = {};\nlines.forEach(function (l) { const k = l.trim(); if (k && k.length < 80) counts[k] = (counts[k] || 0) + 1; });\ntext = lines.filter(function (l) { const k = l.trim(); return !(k && k.length < 80 && counts[k] >= 3 && k[0] !== '#'); }).join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();\nif (!text) throw new Error('KB: We could not find any text to learn from in this item.');\nconst hash = (function (s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16) + '-' + s.length; })(text);\nconst unchanged = d.content_hash === hash && Number(d.chunk_count) > 0;\nconst account = (d.accounts && d.accounts.name) || 'Business';\nconst product = (d.products && d.products.name) || 'General';\nconst TARGET = 3000, OVER = 450;\nconst isQa = ['qa', 'csv', 'gap', 'inbox_reply'].indexOf(d.source_type) >= 0;\nlet pieces = [];\nif (isQa && text.length <= 6000) {\n  pieces = [{ heading: d.title, body: text }];\n} else {\n  const sections = []; let heading = d.title; let buf = [];\n  text.split('\\n').forEach(function (line) {\n    const m = line.match(/^#{1,4}\\s+(.*)/);\n    if (m) { if (buf.join('').trim()) sections.push({ heading: heading, text: buf.join('\\n').trim() }); heading = m[1].trim() || heading; buf = [line]; } else buf.push(line);\n  });\n  if (buf.join('').trim()) sections.push({ heading: heading, text: buf.join('\\n').trim() });\n  sections.forEach(function (s) {\n    let cur = '';\n    const flush = function () { if (cur.trim()) pieces.push({ heading: s.heading, body: cur.trim() }); cur = ''; };\n    s.text.split(/\\n{2,}/).forEach(function (p0) {\n      let p = p0;\n      while (p.length > TARGET * 1.4) {\n        let cut = p.lastIndexOf('. ', TARGET); if (cut < TARGET * 0.5) cut = p.lastIndexOf(' ', TARGET); if (cut <= 0) cut = TARGET;\n        flush(); pieces.push({ heading: s.heading, body: p.slice(0, cut + 1).trim() }); p = p.slice(cut + 1).trim();\n      }\n      if (cur && cur.length + p.length + 2 > TARGET) flush();\n      cur = cur ? cur + '\\n\\n' + p : p;\n    });\n    flush();\n  });\n  const merged = [];\n  pieces.forEach(function (c) { const prev = merged[merged.length - 1]; if (prev && prev.body.length + c.body.length + 2 <= TARGET) prev.body += '\\n\\n' + c.body; else merged.push({ heading: c.heading, body: c.body }); });\n  pieces = merged;\n}\nconst chunks = pieces.map(function (c, i) {\n  let lead = '';\n  if (!isQa && i > 0) { const tail = pieces[i - 1].body.slice(-OVER); const sp = tail.indexOf(' '); lead = tail.slice(sp > 0 ? sp + 1 : 0) + '\\n\\n'; }\n  return { index: i, content: 'Business: ' + account + ' | Product: ' + product + ' | Source: ' + d.title + ' | Section: ' + c.heading + '\\n\\n' + lead + c.body };\n});\nreturn [{ json: { unchanged: unchanged, hash: hash, chars: text.length, pageTitle: inp.title || '', sample: text.slice(0, 6000), chunks: chunks } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "2d59ebff-dd4d-48c3-8871-dee146cc3697",
+      "name": "Unchanged?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.unchanged }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "09fcff61-2365-4043-9398-f0a9d77cfd20",
+      "name": "Mark Unchanged",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1700,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"indexed\", error: null, last_synced_at: new Date().toISOString() }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "f2eb21c2-e540-41ca-b309-96a76327bd40",
+      "name": "Log No Changes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1940,
+        640
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($(\"Load Document\").first().json.parent_id ? [] : [{ account_id: $(\"Load Document\").first().json.account_id, document_id: $(\"Load Document\").first().json.id, kind: \"synced\", message: \"No changes on \" + $(\"Load Document\").first().json.title }]) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_activity"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "7d443e17-f728-4d2f-837c-9caa8f86ff09",
+      "name": "Set Learning",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        260,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ status: \"learning\" }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "6de0a70e-f606-42f5-8421-91489b17069d",
+      "name": "Make Batches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        860
+      ],
+      "parameters": {
+        "jsCode": "const chunks = $('Clean And Chunk').first().json.chunks;\nconst out = [];\nfor (let i = 0; i < chunks.length; i += 50) out.push({ json: { texts: chunks.slice(i, i + 50).map(function (c) { return c.content; }) } });\nreturn out;",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "ee5b88f7-7e4e-47d2-a7f5-c225148844c6",
+      "name": "Embed Chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        740,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ requests: $json.texts.map(function (t) { return { model: \"models/gemini-embedding-001\", content: { parts: [{ text: t }] }, taskType: \"RETRIEVAL_DOCUMENT\", outputDimensionality: 1536 }; }) }) }}",
+        "method": "POST",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents"
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7MySMwB2c4OqxOPi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "d4518956-e9c7-4088-9572-2ed566c9c426",
+      "name": "Delete Old Facts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        980,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_chunks?document_id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "18c2e165-9c6c-4abf-84c6-9174394e4765",
+      "name": "Build Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        860
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nconst chunks = $('Clean And Chunk').first().json.chunks;\nconst embs = [];\n$('Embed Chunks').all().forEach(function (it) { (it.json.embeddings || []).forEach(function (e) { embs.push(e.values); }); });\nif (embs.length !== chunks.length) throw new Error('KB: The AI provider returned an unexpected result. Please try again.');\nconst rows = chunks.map(function (c, i) { return { account_id: d.account_id, product_id: d.product_id, document_id: d.id, content: c.content, chunk_index: c.index, embedding: JSON.stringify(embs[i]) }; });\nconst out = [];\nfor (let i = 0; i < rows.length; i += 50) out.push({ json: { rows: rows.slice(i, i + 50) } });\nreturn out;",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "00ed3bdd-3142-42ce-9f1c-23ecd7324de0",
+      "name": "Save Facts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1460,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($json.rows) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_chunks"
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "ac5ffd3a-b2c1-4649-b198-dac92c68dade",
+      "name": "Find Duplicate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1940,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "method": "GET",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?account_id=eq.{{ $(\"Load Document\").first().json.account_id }}&content_hash=eq.{{ encodeURIComponent($(\"Clean And Chunk\").first().json.hash) }}&id=neq.{{ $(\"Load Document\").first().json.id }}&parent_id=is.null&select=id&limit=1"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "9114d840-4beb-4c2f-8452-a60ad08fbe3a",
+      "name": "Finalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        1080
+      ],
+      "parameters": {
+        "jsCode": "const d = $('Load Document').first().json;\nconst c = $('Clean And Chunk').first().json;\nlet cls = {}; let tin = 0; let tout = 0;\ntry {\n  const r = $('Classify').first().json;\n  const um = r.usageMetadata || {};\n  tin = Number(um.promptTokenCount || 0); tout = Number(um.candidatesTokenCount || 0);\n  const raw = String(r.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''));\n  cls = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));\n} catch (e) { cls = {}; }\nconst BIZ = ['about', 'contact_hours', 'policies', 'customer_stories', 'competitors'];\nconst PROD = ['pricing', 'included', 'audience', 'how_it_works', 'faqs', 'objections'];\nconst allowed = d.product_id ? PROD : BIZ;\nconst topics = Array.from(new Set((d.topics || []).concat((cls.topics || []).filter(function (t) { return allowed.indexOf(t) >= 0; }))));\nconst warnings = [];\nif (c.chars < 250 && ['qa', 'csv', 'gap', 'inbox_reply'].indexOf(d.source_type) < 0) warnings.push('too_short');\n(cls.warnings || []).forEach(function (w) { if (['mostly_navigation', 'low_sales_value'].indexOf(w) >= 0 && warnings.indexOf(w) < 0) warnings.push(w); });\nconst dup = $('Find Duplicate').all().map(function (i) { return i.json; }).find(function (x) { return x && x.id; });\nif (dup) warnings.push('duplicate_of:' + dup.id);\nconst patch = { status: 'indexed', chunk_count: c.chunks.length, topics: topics, quality: { warnings: warnings }, last_synced_at: new Date().toISOString(), content_hash: c.hash, error: null };\nif (d.source_type === 'url' && c.pageTitle && (d.parent_id || /^[\\w.-]+\\.[a-z]{2,}(\\/|$)/i.test(d.title))) patch.title = c.pageTitle.slice(0, 120);\nconst embTokens = Math.ceil(c.chunks.reduce(function (n, x) { return n + x.content.length; }, 0) / 4);\nconst spend = [{ account_id: d.account_id, kind: 'embedding', provider: 'gemini', tokens_in: embTokens, tokens_out: 0, cost_usd: Math.round(embTokens * 0.15) / 1e6 }];\nif (tin || tout) spend.push({ account_id: d.account_id, kind: 'llm', provider: 'gemini', tokens_in: tin, tokens_out: tout, cost_usd: Math.round(tin * 0.1 + tout * 0.4) / 1e6 });\nconst n = c.chunks.length;\nreturn [{ json: { patch: patch, spend: spend, message: 'Learned ' + n + (n === 1 ? ' fact' : ' facts') + ' from ' + (patch.title || d.title), child: !!d.parent_id } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "e6c481d9-9daf-47d5-a5d7-9a40c2cafaa8",
+      "name": "Save Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        500,
+        1080
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($(\"Finalize\").first().json.patch) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/documents?id=eq.{{ $(\"Load Document\").first().json.id }}&select=id"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "3f0d71ed-e97f-4c18-9708-18ad745883e9",
+      "name": "Log Spend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        740,
+        1080
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($(\"Finalize\").first().json.spend) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/spend_log"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "8c9923d4-de30-45cc-8d61-f66c6b3c22d7",
+      "name": "Log Learned",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        980,
+        1080
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($(\"Finalize\").first().json.child ? [] : [{ account_id: $(\"Load Document\").first().json.account_id, document_id: $(\"Load Document\").first().json.id, kind: \"learned\", message: $(\"Finalize\").first().json.message }]) }}",
+        "method": "POST",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/kb_activity"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "f4d059f0-1ca0-4f51-b48f-4165a55cc467",
+      "name": "Classify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1700,
+        860
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ systemInstruction: { parts: [{ text: \"You label business knowledge for a sales chat agent. Reply with JSON only: {\\\"topics\\\": [...], \\\"warnings\\\": [...]}. topics may only contain these keys, and only when the text clearly covers them: about, contact_hours, policies, customer_stories, competitors, pricing, included, audience, how_it_works, faqs, objections. warnings may only contain: mostly_navigation (mostly menus, links or boilerplate), low_sales_value (blog, news, legal or otherwise not useful for selling). Use empty arrays when none apply.\" }] }, contents: [{ role: \"user\", parts: [{ text: $('Clean And Chunk').first().json.sample }] }], generationConfig: { temperature: 0, responseMimeType: \"application/json\", maxOutputTokens: 300 } }) }}",
+        "method": "POST",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "executeOnce": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7MySMwB2c4OqxOPi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "name": "KB Refresh (weekly re-read)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Every Day": {
+      "main": [
+        [
+          {
+            "node": "Queue Weekly Refresh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "ad7b9880-3f8d-43b6-94ae-9ec6eac765d8",
+      "name": "Every Day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "17 3 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ce669051-83d3-4903-bce7-2dfdf65051c2",
+      "name": "Queue Weekly Refresh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/kb_queue_refresh",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{ \"p_limit\": 200 }"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ]
+}

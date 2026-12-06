@@ -1,0 +1,292 @@
+{
+  "name": "KB Answer",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Search Knowledge": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Prompt": {
+      "main": [
+        [
+          {
+            "node": "Ask Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Gemini": {
+      "main": [
+        [
+          {
+            "node": "Format Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Sample Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Question": {
+      "main": [
+        [
+          {
+            "node": "Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question": {
+      "main": [
+        [
+          {
+            "node": "Search Knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "1e350419-54da-4c06-aa2a-d6559e507af5",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "account_id",
+              "type": "string"
+            },
+            {
+              "name": "account_name",
+              "type": "string"
+            },
+            {
+              "name": "question",
+              "type": "string"
+            },
+            {
+              "name": "product_id",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b678962-ff88-4613-b12d-0e65c51422de",
+      "name": "Search Knowledge",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "5a4nuvGGBVaNvypP"
+        },
+        "workflowInputs": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "account_id",
+              "id": "account_id",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "query",
+              "id": "query",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "limit",
+              "id": "limit",
+              "required": false,
+              "type": "number"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "product_id",
+              "id": "product_id",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "account_id": "={{ $json.account_id }}",
+            "limit": 6,
+            "product_id": "={{ $json.product_id || '' }}",
+            "query": "={{ $json.question }}"
+          }
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "69ee0d48-aa57-4c7a-ab95-97fc2d1b7f35",
+      "name": "Build Answer Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const s = $('Question').first().json;\nconst seen = {};\nconst passages = $input.all().map(function (i) { return i.json; }).filter(function (p) {\n  if (!p || !p.content || seen[p.content]) return false;\n  seen[p.content] = 1; return true;\n}).slice(0, 6);\nconst list = passages.map(function (p, i) { return '[' + (i + 1) + '] ' + String(p.content).slice(0, 2500); }).join('\\n\\n');\nconst system = 'You are the sales assistant for ' + (s.account_name || 'this business') + ', answering a customer in a website chat. ' +\n  'Answer using ONLY the numbered knowledge passages. If they do not contain the answer, set answer to exactly \"I don\\'t know that yet.\" and used to []. ' +\n  'Never guess prices, policies or facts. Keep the answer short: one to three sentences, plain text, no markdown. ' +\n  'Reply with JSON only: {\"answer\": \"...\", \"used\": [numbers of the passages you used]}.';\nconst user = 'Knowledge passages:\\n' + (list || '(none)') + '\\n\\nCustomer question: ' + String(s.question || '').slice(0, 1000);\nreturn [{ json: { passages: passages.map(function (p) { return { document_id: p.document_id, title: p.title }; }), body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 400 } } } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "15e18c54-f444-4497-b947-f26377d6ad62",
+      "name": "Ask Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "method": "POST",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7MySMwB2c4OqxOPi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "3ed49012-fd6c-4b1b-957f-78967dd13852",
+      "name": "Format Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Build Answer Prompt').first().json.passages;\nconst r = $input.first().json || {};\nif (!r.candidates || !r.candidates.length) throw new Error('The AI provider did not return an answer.');\nlet out = {};\ntry {\n  const raw = String(r.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''));\n  out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));\n} catch (e) { out = {}; }\nlet answer = String(out.answer || '').trim();\nconst unknown = !answer || /^i don.?t know that yet/i.test(answer);\nif (unknown) answer = \"I don't know that yet.\";\nconst seen = {}; const sources = [];\nif (!unknown) {\n  (Array.isArray(out.used) ? out.used : []).forEach(function (n) {\n    const s = p[Number(n) - 1];\n    if (s && s.document_id && !seen[s.document_id]) { seen[s.document_id] = 1; sources.push({ document_id: s.document_id, title: s.title || 'Untitled' }); }\n  });\n}\nreturn [{ json: { answer: answer, known: !unknown, sources: sources } }];\n",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "f79ce584-516b-4b8e-a866-b540fbc70688",
+      "name": "Question",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nreturn [{ json: { account_id: String(j.account_id || ''), account_name: String(j.account_name || ''), question: String(j.question || '').trim(), product_id: String(j.product_id || '') } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "3f810828-9cc4-40e2-af1e-622c938061ad",
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ec35d2cb-b2dc-4b07-b68b-6a075188e8e9",
+      "name": "Sample Question",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Edit to try a question from the n8n editor.\nreturn [{ json: { account_id: '4ebfe492-ea84-4a41-8286-504e710a27d3', account_name: 'Acme Solar', question: 'How long does installation take and what does it cost?', product_id: '' } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
+    }
+  ]
+}

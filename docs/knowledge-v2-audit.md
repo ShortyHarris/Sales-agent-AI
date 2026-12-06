@@ -33,7 +33,7 @@ Note: there is **no side drawer / sheet** in `components/ui` (only `dialog.tsx`)
 ## Backend facts found
 - `supabase/migrations/20261201110257_kb_gaps.sql` already defines `kb_gaps` (id, account_id, thread_id, question, page_url, resolved, created_at), RLS policy `kb_gaps_member` using `is_member()` / `is_platform_admin()`, and `log_gap()` (service role only). Step 2 must keep `log_gap` working until Inbound Chat is switched to `kb_record_gap`.
 - RLS helper to reuse for new tables: `public.is_member(account_id)` and `public.is_platform_admin()`.
-- n8n exports in `n8n/`: Inbound Chat, KB Index Document, KB Search (agent tool), others. `TEMP: KB driver 3` is not exported (delete in n8n only).
+- n8n exports in `n8n/`: Inbound Chat, KB Index Document, KB Search (agent tool), others. `TEMP: KB driver 3` is not exported (delete in n8n only). Update 2026-12-06: both `KB Index Document` and `TEMP: KB driver 3` are archived in n8n.
 - `dashboard/README.md` "Needs backend" table (line 47) documents the localStorage and indexing gaps. Update in Step 10.
 
 ## Deviations to confirm
