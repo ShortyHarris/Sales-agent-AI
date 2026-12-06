@@ -10,6 +10,7 @@ type Props = {
   description?: string
   children: ReactNode
   side?: "center" | "left" | "right"
+  className?: string
 }
 
 const positions = {
@@ -22,7 +23,7 @@ const positions = {
 }
 
 /** Modal dialog, and the side sheet variant. */
-export function Dialog({ open, onOpenChange, title, description, children, side = "center" }: Props) {
+export function Dialog({ open, onOpenChange, title, description, children, side = "center", className }: Props) {
   const sheet = side !== "center"
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -32,6 +33,7 @@ export function Dialog({ open, onOpenChange, title, description, children, side 
           className={cn(
             "fixed z-50 overflow-y-auto overscroll-contain bg-panel focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out",
             positions[side],
+            className,
           )}
           {...(description ? {} : { "aria-describedby": undefined })}
         >

@@ -166,6 +166,24 @@ export type Database = {
       }
       documents: {
         Row: {
+          source_type: string
+          content: string | null
+          questions: string[]
+          storage_path: string | null
+          mime: string | null
+          byte_size: number | null
+          error: string | null
+          chunk_count: number
+          topics: string[]
+          quality: Json
+          parent_id: string | null
+          linkable: boolean
+          crawl_options: Json | null
+          refresh_interval: string
+          last_synced_at: string | null
+          content_hash: string | null
+          created_by: string | null
+          updated_at: string
           account_id: string
           created_at: string
           id: string
@@ -175,6 +193,24 @@ export type Database = {
           title: string
         }
         Insert: {
+          source_type?: string
+          content?: string | null
+          questions?: string[]
+          storage_path?: string | null
+          mime?: string | null
+          byte_size?: number | null
+          error?: string | null
+          chunk_count?: number
+          topics?: string[]
+          quality?: Json
+          parent_id?: string | null
+          linkable?: boolean
+          crawl_options?: Json | null
+          refresh_interval?: string
+          last_synced_at?: string | null
+          content_hash?: string | null
+          created_by?: string | null
+          updated_at?: string
           account_id: string
           created_at?: string
           id?: string
@@ -184,6 +220,24 @@ export type Database = {
           title: string
         }
         Update: {
+          source_type?: string
+          content?: string | null
+          questions?: string[]
+          storage_path?: string | null
+          mime?: string | null
+          byte_size?: number | null
+          error?: string | null
+          chunk_count?: number
+          topics?: string[]
+          quality?: Json
+          parent_id?: string | null
+          linkable?: boolean
+          crawl_options?: Json | null
+          refresh_interval?: string
+          last_synced_at?: string | null
+          content_hash?: string | null
+          created_by?: string | null
+          updated_at?: string
           account_id?: string
           created_at?: string
           id?: string
@@ -211,6 +265,7 @@ export type Database = {
       }
       kb_chunks: {
         Row: {
+          chunk_index: number
           account_id: string
           content: string
           created_at: string
@@ -220,6 +275,7 @@ export type Database = {
           product_id: string | null
         }
         Insert: {
+          chunk_index?: number
           account_id: string
           content: string
           created_at?: string
@@ -229,6 +285,7 @@ export type Database = {
           product_id?: string | null
         }
         Update: {
+          chunk_index?: number
           account_id?: string
           content?: string
           created_at?: string
@@ -263,6 +320,14 @@ export type Database = {
       }
       kb_gaps: {
         Row: {
+          times_asked: number
+          last_asked_at: string
+          status: string
+          product_id: string | null
+          document_id: string | null
+          source: string
+          suggested_answer: string | null
+          dismiss_reason: string | null
           account_id: string
           created_at: string
           id: string
@@ -272,6 +337,14 @@ export type Database = {
           thread_id: string | null
         }
         Insert: {
+          times_asked?: number
+          last_asked_at?: string
+          status?: string
+          product_id?: string | null
+          document_id?: string | null
+          source?: string
+          suggested_answer?: string | null
+          dismiss_reason?: string | null
           account_id: string
           created_at?: string
           id?: string
@@ -281,6 +354,14 @@ export type Database = {
           thread_id?: string | null
         }
         Update: {
+          times_asked?: number
+          last_asked_at?: string
+          status?: string
+          product_id?: string | null
+          document_id?: string | null
+          source?: string
+          suggested_answer?: string | null
+          dismiss_reason?: string | null
           account_id?: string
           created_at?: string
           id?: string
@@ -305,6 +386,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      kb_exam_questions: {
+        Row: {
+          account_id: string
+          created_at: string
+          id: string
+          last_answer: string | null
+          last_result: string | null
+          last_run_at: string | null
+          must_mention: string[]
+          product_id: string | null
+          question: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          id?: string
+          last_answer?: string | null
+          last_result?: string | null
+          last_run_at?: string | null
+          must_mention?: string[]
+          product_id?: string | null
+          question: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          id?: string
+          last_answer?: string | null
+          last_result?: string | null
+          last_run_at?: string | null
+          must_mention?: string[]
+          product_id?: string | null
+          question?: string
+        }
+        Relationships: []
+      }
+      kb_activity: {
+        Row: {
+          account_id: string
+          created_at: string
+          document_id: string | null
+          id: string
+          kind: string
+          message: string
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          kind: string
+          message: string
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          kind?: string
+          message?: string
+        }
+        Relationships: []
       }
       messages: {
         Row: {

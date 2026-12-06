@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { accountKey, unwrap } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
 
+/** Open suggestions, most asked first. Used by the Overview card and the Knowledge tab badge. */
 export function useKbGaps(limit = 100) {
   const { account } = useAccount()
   return useQuery({
@@ -13,20 +14,10 @@ export function useKbGaps(limit = 100) {
           .from("kb_gaps")
           .select("*")
           .eq("account_id", account.id)
-          .eq("resolved", false)
-          .order("created_at", { ascending: false })
+          .eq("status", "open")
+          .order("times_asked", { ascending: false })
+          .order("last_asked_at", { ascending: false })
           .limit(limit),
       ) ?? [],
-  })
-}
-
-export function useResolveGap() {
-  const { account } = useAccount()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (gapId: string) => {
-      unwrap(await supabase.from("kb_gaps").update({ resolved: true }).eq("account_id", account.id).eq("id", gapId).select("id").single())
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: accountKey(account.id, "gaps") }),
   })
 }

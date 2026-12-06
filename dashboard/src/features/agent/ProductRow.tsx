@@ -1,4 +1,6 @@
 import { Package, Pencil, Trash2 } from "lucide-react"
+import { Link } from "react-router-dom"
+import { Ring } from "./knowledge/bits"
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { FormError } from "@/components/FormBits"
@@ -10,9 +12,9 @@ import type { Tables } from "@/types/db"
 import { goalLabel } from "./labels"
 import { useDeleteProduct, useUpdateProduct } from "./useProducts"
 
-type Props = { product: Tables<"products">; canActivate: boolean; onEdit: () => void }
+type Props = { product: Tables<"products">; canActivate: boolean; onEdit: () => void; coverage?: { done: number; total: number } }
 
-export function ProductRow({ product, canActivate, onEdit }: Props) {
+export function ProductRow({ product, canActivate, onEdit, coverage }: Props) {
   const update = useUpdateProduct()
   const remove = useDeleteProduct()
   const [confirming, setConfirming] = useState(false)
@@ -29,6 +31,17 @@ export function ProductRow({ product, canActivate, onEdit }: Props) {
         <p className="truncate text-muted">{[product.price_text, product.description].filter(Boolean).join(" · ") || "No details"}</p>
         <FormError error={update.error ?? remove.error} />
       </div>
+      {coverage && product.active && (
+        <div className="flex items-center gap-2">
+          <Ring value={coverage.total ? coverage.done / coverage.total : 0} size={32} stroke={4}>
+            <span className="sr-only">{Math.round(coverage.done)} of {coverage.total} topics covered</span>
+          </Ring>
+          <span aria-hidden className="hidden text-xs tabular-nums text-muted sm:inline">{Math.round(coverage.done)} of {coverage.total}</span>
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/agent/knowledge?product=${product.id}&view=sources`}>Train this product</Link>
+          </Button>
+        </div>
+      )}
       <Switch
         aria-label={`${product.name} active`}
         checked={product.active}

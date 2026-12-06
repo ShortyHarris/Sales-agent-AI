@@ -13,7 +13,7 @@ export function UnansweredQuestions() {
         title="Questions the agent could not answer"
         action={
           <Button asChild size="sm" variant="ghost">
-            <Link to="/agent/gaps">View all</Link>
+            <Link to="/agent/knowledge?view=suggestions">View all</Link>
           </Button>
         }
       />
@@ -36,9 +36,9 @@ export function UnansweredQuestions() {
           <ul className="divide-y">
             {gaps.map((gap) => (
               <li key={gap.id}>
-                <Link to="/agent/gaps" className="flex items-baseline gap-3 px-4 py-3 -outline-offset-2 hover:bg-surface active:bg-surface">
+                <Link to="/agent/knowledge?view=suggestions" className="flex items-baseline gap-3 px-4 py-3 -outline-offset-2 hover:bg-surface active:bg-surface">
                   <span className="line-clamp-2 min-w-0 flex-1 break-words">{gap.question}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{formatShortTime(gap.created_at)}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">{gap.times_asked > 1 ? `Asked ${gap.times_asked}×` : formatShortTime(gap.last_asked_at)}</span>
                 </Link>
               </li>
             ))}

@@ -2,8 +2,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom"
 import { Page } from "@/components/Page"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BehaviourTab } from "./BehaviourTab"
-import { GapsTab } from "./GapsTab"
-import { KnowledgeTab } from "./KnowledgeTab"
+import { KnowledgeTab } from "./knowledge/KnowledgeTab"
 import { ProductsTab } from "./ProductsTab"
 import { TestTab } from "./TestTab"
 import { useKbGaps } from "./useKbGaps"
@@ -11,7 +10,6 @@ import { useKbGaps } from "./useKbGaps"
 const tabs = [
   { id: "products", label: "Products", Content: ProductsTab },
   { id: "knowledge", label: "Knowledge", Content: KnowledgeTab },
-  { id: "gaps", label: "Gaps", Content: GapsTab },
   { id: "behaviour", label: "Behaviour", Content: BehaviourTab },
   { id: "test", label: "Test", Content: TestTab },
 ]
@@ -20,6 +18,7 @@ export function AgentPage() {
   const { tab } = useParams()
   const navigate = useNavigate()
   const gapCount = useKbGaps().data?.length ?? 0
+  if (tab === "gaps") return <Navigate to="/agent/knowledge?view=suggestions" replace />
   if (!tabs.some((t) => t.id === tab)) return <Navigate to="/agent/products" replace />
   return (
     <Page title="Agent" subtitle="What your agent sells, knows and does.">
@@ -28,7 +27,7 @@ export function AgentPage() {
           {tabs.map((t) => (
             <TabsTrigger key={t.id} value={t.id}>
               {t.label}
-              {t.id === "gaps" && gapCount > 0 && (
+              {t.id === "knowledge" && gapCount > 0 && (
                 <span className="ml-1.5 rounded-md bg-surface px-1.5 py-0.5 text-[11px] tabular-nums text-ink">{gapCount}</span>
               )}
             </TabsTrigger>

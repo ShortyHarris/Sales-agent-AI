@@ -9,10 +9,13 @@ import { Dialog } from "@/components/ui/dialog"
 import type { Tables } from "@/types/db"
 import { ProductForm } from "./ProductForm"
 import { ProductRow } from "./ProductRow"
+import { useDocs } from "./knowledge/hooks"
+import { scopeCoverage } from "./knowledge/model"
 import { MAX_ACTIVE_PRODUCTS, useProducts } from "./useProducts"
 
 export function ProductsTab() {
   const query = useProducts()
+  const docs = useDocs().data ?? []
   // The target outlives `open`, so the form stays put while the dialog animates out.
   const [editing, setEditing] = useState<Tables<"products"> | "new">("new")
   const [open, setOpen] = useState(false)
@@ -41,7 +44,7 @@ export function ProductsTab() {
             {(products) => (
               <ul className="divide-y">
                 {products.map((p) => (
-                  <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => edit(p)} />
+                  <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => edit(p)} coverage={scopeCoverage(docs, p.id)} />
                 ))}
               </ul>
             )}
