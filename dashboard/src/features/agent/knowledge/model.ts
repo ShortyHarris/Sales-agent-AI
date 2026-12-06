@@ -255,8 +255,9 @@ export type Readiness = {
 
 export type NextStep = {
   label: string
-  action: "review" | "website" | "topic" | "suggestion" | "exam_add" | "exam_run"
+  action: "review_pages" | "review" | "website" | "topic" | "suggestion" | "exam_add" | "exam_run"
   topic?: TopicKey
+  docId?: string
   productId?: string | null
 }
 
@@ -283,6 +284,8 @@ export function computeReadiness(docs: Doc[], products: Product[], gaps: Gap[], 
 }
 
 function nextBestStep(docs: Doc[], active: Product[], gaps: Gap[], exam: ExamQuestion[], failed: number): NextStep {
+  const waiting = docs.find((d) => !d.parent_id && d.status === "awaiting_review")
+  if (waiting) return { action: "review_pages", docId: waiting.id, label: `Choose the pages to learn from ${waiting.title}` }
   const attention = docs.filter((d) => !d.parent_id && needsAttention(d)).length
   if (failed || attention) return { action: "review", label: `Fix ${failed || attention} source${(failed || attention) > 1 ? "s" : ""} that need${(failed || attention) > 1 ? "" : "s"} attention` }
   if (!docs.some((d) => isWebsite(d) && !d.parent_id)) return { action: "website", label: "Import your website" }
@@ -305,6 +308,7 @@ function nextBestStep(docs: Doc[], active: Product[], gaps: Gap[], exam: ExamQue
 /** Plain-language sentence about the next gain. */
 export function nextGainSentence(r: Readiness): string {
   const upcoming = LEVELS.find((l) => l.min > r.score)
+  if (r.next.action === "review_pages") return "Your website's pages are ready. Pick the ones your agent should learn."
   if (!upcoming) return r.next.action === "exam_run" ? "Run the exam to keep your agent sharp." : "Your agent is well trained. Keep answering new questions."
   return `${r.next.label} to move toward ${upcoming.label}.`
 }

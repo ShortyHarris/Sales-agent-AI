@@ -3,7 +3,7 @@ import { useAccount } from "@/features/auth/AccountProvider"
 import { accountKey, unwrap } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
 import type { TablesInsert, TablesUpdate } from "@/types/db"
-import type { Doc, ExamQuestion, Gap } from "./model"
+import { isBusy, type Doc, type ExamQuestion, type Gap } from "./model"
 
 /* ---------- queries ---------- */
 
@@ -13,6 +13,8 @@ export function useDocs() {
     queryKey: accountKey(account.id, "documents"),
     queryFn: async (): Promise<Doc[]> =>
       unwrap(await supabase.from("documents").select("*").eq("account_id", account.id).order("created_at", { ascending: false })) ?? [],
+    // Live updates do the work; this only covers a dropped connection while something is being learned.
+    refetchInterval: (q) => (q.state.data?.some(isBusy) ? 8000 : false),
   })
 }
 

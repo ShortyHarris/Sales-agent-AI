@@ -15,6 +15,9 @@ const LOW_VALUE: [RegExp, string][] = [
   [/\/(log-?in|sign-?in|sign-?up|register|forgot)(\/|$)/i, "Sign-in pages have nothing to learn"],
 ]
 const lowValue = (url: string) => LOW_VALUE.find(([re]) => re.test(url))?.[1] ?? null
+const hostOf = (url: string | null) => {
+  try { return new URL(url ?? "").hostname.replace(/^www\./, "") } catch { return "your site" }
+}
 
 export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: string | null; docs: Doc[]; onClose: () => void }) {
   const { account } = useAccount()
@@ -77,7 +80,14 @@ export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: s
   return (
     <Dialog title="Review pages" description="Untick anything your agent does not need to learn." open={Boolean(documentId)} onOpenChange={(o) => !o && onClose()}>
       {!parent || (isBusy(parent) && !kids.length) ? (
-        <p role="status" className="py-6 text-center text-muted">Looking for pages… this takes a few seconds.</p>
+        <div className="space-y-4 py-4 text-center">
+          <div aria-hidden className="mx-auto size-8 rounded-full border-2 border-line border-t-ink motion-safe:animate-spin" />
+          <div role="status" className="space-y-1">
+            <p className="font-medium">Looking for pages on {parent ? hostOf(parent.source_url) : "your site"}…</p>
+            <p className="text-[13px] text-muted">This can take up to a minute. You can close this and keep working. It opens again by itself when the pages are found.</p>
+          </div>
+          <Button variant="outline" onClick={onClose}>Keep working</Button>
+        </div>
       ) : parent.status === "failed" ? (
         <FormError error={parent.error || "We couldn't find pages on that site."} />
       ) : reviewed ? (

@@ -1,5 +1,5 @@
 import { MessageCircle, Plus } from "lucide-react"
-import { useCallback, useState, type DragEvent } from "react"
+import { useCallback, useEffect, useState, type DragEvent } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -7,6 +7,7 @@ import { useProducts } from "../useProducts"
 import { AddSheet, type AddRequest } from "./AddSheet"
 import { Chip } from "./bits"
 import { useActivity, useAllGaps, useDocs, useExamQuestions } from "./hooks"
+import { REVIEW_READY } from "./KnowledgeWatcher"
 import { LocalMigration } from "./LocalMigration"
 import type { Doc } from "./model"
 import { OverviewView } from "./OverviewView"
@@ -63,6 +64,28 @@ export function KnowledgeTab() {
   const [tryTab, setTryTab] = useState<"chat" | "exam">("chat")
   const [dragging, setDragging] = useState(false)
 
+  // Website pages are found in the background. When they arrive, the review opens by itself,
+  // but never on top of something else: it waits until the other panel is closed.
+  const [readyReview, setReadyReview] = useState<string | null>(null)
+  useEffect(() => {
+    const onReady = (e: Event) => setReadyReview((e as CustomEvent<string>).detail)
+    window.addEventListener(REVIEW_READY, onReady)
+    return () => window.removeEventListener(REVIEW_READY, onReady)
+  }, [])
+  const linkedReview = params.get("review")
+  useEffect(() => {
+    if (!linkedReview) return
+    setReadyReview(linkedReview)
+    patchParams({ review: null })
+  }, [linkedReview, patchParams])
+  const busyElsewhere = addOpen || tryOpen || preview !== null
+  useEffect(() => {
+    if (!readyReview || busyElsewhere) return
+    if (reviewId && reviewId !== readyReview) return
+    setReviewId(readyReview)
+    setReadyReview(null)
+  }, [readyReview, busyElsewhere, reviewId])
+
   const openTry = (tab: "chat" | "exam" = "chat") => { setTryTab(tab); setTryOpen(true) }
   const goView = (v: View, extra: Record<string, string> = {}) => patchParams({ view: v === "overview" ? null : v, status: null, ...extra })
 
@@ -108,20 +131,22 @@ export function KnowledgeTab() {
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by product">
-        <Chip active={scope === "all"} onClick={() => patchParams({ product: null })}>All</Chip>
-        <Chip active={scope === "business"} onClick={() => patchParams({ product: "business" })}>Whole business</Chip>
-        {active.map((p) => (
-          <Chip key={p.id} active={scope === p.id} onClick={() => patchParams({ product: p.id })}>{p.name}</Chip>
-        ))}
-      </div>
+      {view !== "overview" && active.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by product">
+          <Chip active={scope === "all"} onClick={() => patchParams({ product: null })}>All</Chip>
+          <Chip active={scope === "business"} onClick={() => patchParams({ product: "business" })}>Whole business</Chip>
+          {active.map((p) => (
+            <Chip key={p.id} active={scope === p.id} onClick={() => patchParams({ product: p.id })}>{p.name}</Chip>
+          ))}
+        </div>
+      )}
 
       <LocalMigration docs={docs} />
 
       {view === "overview" && (
         <OverviewView
           docs={docs}
-          scope={scope}
+          scope="all"
           products={products}
           gaps={gapsQ.data ?? []}
           exam={examQ.data ?? []}
@@ -130,6 +155,7 @@ export function KnowledgeTab() {
           onScope={(s) => patchParams({ product: s === "all" ? null : s, view: "sources" })}
           onView={(v, extra) => goView(v, extra)}
           onPreview={setPreview}
+          onReview={setReviewId}
           onTry={openTry}
         />
       )}
