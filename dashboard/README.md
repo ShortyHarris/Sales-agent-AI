@@ -48,7 +48,7 @@ The current file was transcribed from the same generator's output and covers the
 
 | Item | What happens today |
 |---|---|
-| `documents` has no content column (`dashboard_pending_content`) and there is no indexing webhook | URL, text and Q&A rows are inserted as `pending`. Pasted text and answers are only kept in that browser's local storage. Answering a gap still marks it resolved, so the agent does not learn the answer yet. |
+| Knowledge indexing depends on the `KB Ingest` n8n workflow and a Vault secret `kb_ingest_secret` | Items stay `Queued` until the workflow is active and the secret exists. See `n8n/README.md`. |
 | `threads` and `messages` are not in the `supabase_realtime` publication | The subscription receives nothing. Polling covers it. |
 | Bucket `logos` has no `select` policy on `storage.objects` for members | The first logo upload should work. Replacing it is likely to fail. |
 | `account_members` policy only returns your own row, and has no email | Team lists only you. Invites are disabled. |
