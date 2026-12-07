@@ -204,29 +204,51 @@ export const docWarnings = warnings
 const WEBSITE_TYPES = ["url", "crawl", "sitemap"]
 export const isWebsite = (d: Doc) => WEBSITE_TYPES.includes(d.source_type)
 
+// Business topics count wherever they were learned: a product's pages often say who the business is.
+// A product's topics count from its own sources and from whole-business ones, which the agent also uses for it.
 export function coveringDocs(docs: Doc[], scope: Scope, topic: TopicKey): Doc[] {
   return docs.filter((d) => {
-    if (d.status !== "indexed" || d.product_id !== scope) return false
+    if (d.status !== "indexed") return false
+    if (scope !== null && d.product_id !== scope && d.product_id !== null) return false
     if (d.topics.includes(topic)) return true
     return scope === null && topic === "about" && isWebsite(d) && !d.parent_id
   })
 }
 
+/** What the product's own fields already answer. Filled on the product form, or read from its page. */
+function productFieldState(product: Product | undefined, topic: TopicKey): TopicState {
+  if (!product) return "none"
+  const faqs = Array.isArray(product.faqs) ? product.faqs.length : 0
+  switch (topic) {
+    case "pricing":
+      return product.price_text?.trim() ? "done" : "none"
+    case "audience":
+      return product.audience?.trim() ? "done" : "none"
+    case "faqs":
+      return faqs >= 3 ? "done" : faqs > 0 ? "partial" : "none"
+    case "included":
+      return (product.description?.trim().length ?? 0) >= 120 ? "done" : product.description?.trim() ? "partial" : "none"
+    default:
+      return "none"
+  }
+}
+
 export type TopicState = "done" | "partial" | "none"
 
-export function topicState(docs: Doc[], scope: Scope, topic: TopicKey): TopicState {
+export function topicState(docs: Doc[], scope: Scope, topic: TopicKey, product?: Product): TopicState {
   const covering = coveringDocs(docs, scope, topic)
-  if (covering.length === 0) return "none"
-  return covering.every((d) => warnings(d).includes("too_short")) ? "partial" : "done"
+  const fromDocs: TopicState = covering.length === 0 ? "none" : covering.every((d) => warnings(d).includes("too_short")) ? "partial" : "done"
+  const fromFields = productFieldState(product, topic)
+  return fromDocs === "done" || fromFields === "done" ? "done" : fromDocs === "partial" || fromFields === "partial" ? "partial" : "none"
 }
 
 export type Coverage = { done: number; total: number }
 
-export function scopeCoverage(docs: Doc[], scope: Scope): Coverage {
+export function scopeCoverage(docs: Doc[], scope: Scope, product?: Product): Coverage {
   const topics = scope === null ? BUSINESS_TOPICS : PRODUCT_TOPICS
   let done = 0
   for (const t of topics) {
-    const s = topicState(docs, scope, t.key)
+    const s = topicState(docs, scope, t.key, product)
     if (s === "done") done += 1
     else if (s === "partial") done += 0.5
   }

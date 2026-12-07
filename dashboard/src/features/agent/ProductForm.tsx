@@ -7,7 +7,9 @@ import { Select } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { isHttpUrl } from "@/lib/format"
 import type { Tables } from "@/types/db"
+import { useChangeProduct } from "./knowledge/hooks"
 import { AVAILABILITY, GOALS } from "./labels"
+import { ProductPageReader } from "./ProductPageReader"
 import { MAX_ACTIVE_PRODUCTS, MAX_FAQS, readFaqs, useSaveProduct, type Faq } from "./useProducts"
 
 // The select cannot hold an empty value, so "no override" needs a name.
@@ -17,6 +19,9 @@ type Props = { product: Tables<"products"> | null; canActivate: boolean; onDone:
 
 export function ProductForm({ product, canActivate, onDone }: Props) {
   const save = useSaveProduct()
+  const changeProduct = useChangeProduct()
+  // A page read for a product that is not saved yet is learned for the whole business until the product exists.
+  const [learnedDocId, setLearnedDocId] = useState<string | null>(null)
   const [form, setForm] = useState({
     name: product?.name ?? "",
     description: product?.description ?? "",
@@ -60,12 +65,32 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
           active,
         },
       },
-      { onSuccess: onDone },
+      {
+        onSuccess: (savedId) => {
+          if (!product && learnedDocId && savedId) changeProduct.mutate({ ids: [learnedDocId], productId: savedId })
+          onDone()
+        },
+      },
     )
   }
 
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
+      <ProductPageReader
+        url={form.product_url}
+        onUrlChange={(product_url) => setForm((f) => ({ ...f, product_url }))}
+        productId={product?.id ?? null}
+        current={{ name: form.name, description: form.description, price_text: form.price_text, audience: form.audience, faqs }}
+        onLearned={setLearnedDocId}
+        onApply={(fields, found) => {
+          setForm((f) => ({ ...f, ...fields }))
+          setFaqs((list) => {
+            const kept = list.filter((x) => x.q.trim() || x.a.trim())
+            const known = new Set(kept.map((x) => x.q.trim().toLowerCase()))
+            return [...kept, ...found.filter((x) => !known.has(x.q.trim().toLowerCase()))].slice(0, MAX_FAQS)
+          })
+        }}
+      />
       <Field label="Name">{(id) => <Input id={id} required value={form.name} onChange={set("name")} />}</Field>
       <Field label="Description">{(id) => <Textarea id={id} value={form.description} onChange={set("description")} />}</Field>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -86,12 +111,9 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
       <Field label="Who it is for" hint="The agent uses this to match the product to the visitor.">
         {(id) => <Input id={id} value={form.audience} onChange={set("audience")} placeholder="For example: Landlords with 40 or more beds." />}
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Product page link" hint="Where visitors can read more.">
-          {(id) => <Input id={id} type="url" value={form.product_url} onChange={set("product_url")} />}
-        </Field>
-        <Field label="Checkout link">{(id) => <Input id={id} type="url" value={form.checkout_url} onChange={set("checkout_url")} />}</Field>
-      </div>
+      <Field label="Checkout link" hint="Where visitors pay. Shown as the Buy button on the product card in chat.">
+        {(id) => <Input id={id} type="url" value={form.checkout_url} onChange={set("checkout_url")} />}
+      </Field>
       <Field label="Availability">
         {(id) => (
           <Select

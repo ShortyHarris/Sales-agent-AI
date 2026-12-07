@@ -111,14 +111,14 @@ export function OverviewView(p: Props) {
 }
 
 function Checklist({ docs, active, onAdd, onPreview, scope: filter }: Props & { active: Product[] }) {
-  const groups = [{ scope: null as string | null, name: "Your business", topics: BUSINESS_TOPICS }, ...active.map((x) => ({ scope: x.id, name: x.name, topics: PRODUCT_TOPICS }))].filter((g) => filter === "all" || (filter === "business" ? g.scope === null : g.scope === filter))
-  const done = groups.reduce((n, g) => n + g.topics.filter((t) => topicState(docs, g.scope, t.key) === "done").length, 0)
+  const groups = [{ scope: null as string | null, name: "Your business", topics: BUSINESS_TOPICS, product: undefined as Product | undefined }, ...active.map((x) => ({ scope: x.id, name: x.name, topics: PRODUCT_TOPICS, product: x }))].filter((g) => filter === "all" || (filter === "business" ? g.scope === null : g.scope === filter))
+  const done = groups.reduce((n, g) => n + g.topics.filter((t) => topicState(docs, g.scope, t.key, g.product) === "done").length, 0)
   const total = groups.reduce((n, g) => n + g.topics.length, 0)
   const complete = total > 0 && done === total
   const [open, setOpen] = useState<boolean | null>(null)
   const expanded = open ?? false
   // Product groups start collapsed, except the first one that still has work to do.
-  const firstIncomplete = groups.find((g) => g.scope && g.topics.some((t) => topicState(docs, g.scope, t.key) !== "done"))?.scope
+  const firstIncomplete = groups.find((g) => g.scope && g.topics.some((t) => topicState(docs, g.scope, t.key, g.product) !== "done"))?.scope
 
   return (
     <Card>
@@ -138,7 +138,7 @@ function Checklist({ docs, active, onAdd, onPreview, scope: filter }: Props & { 
       {expanded && (
         <div className="divide-y border-t">
           {groups.map((g) => (
-            <Group key={g.scope ?? "business"} name={g.name} scope={g.scope} topics={g.topics} docs={docs} defaultOpen={g.scope === null || g.scope === firstIncomplete} onAdd={onAdd} onPreview={onPreview} />
+            <Group key={g.scope ?? "business"} name={g.name} scope={g.scope} product={g.product} topics={g.topics} docs={docs} defaultOpen={g.scope === null || g.scope === firstIncomplete} onAdd={onAdd} onPreview={onPreview} />
           ))}
         </div>
       )}
@@ -146,9 +146,9 @@ function Checklist({ docs, active, onAdd, onPreview, scope: filter }: Props & { 
   )
 }
 
-function Group({ name, scope, topics, docs, defaultOpen, onAdd, onPreview }: { name: string; scope: string | null; topics: Topic[]; docs: Doc[]; defaultOpen: boolean; onAdd: Props["onAdd"]; onPreview: Props["onPreview"] }) {
+function Group({ name, scope, product, topics, docs, defaultOpen, onAdd, onPreview }: { name: string; scope: string | null; product?: Product; topics: Topic[]; docs: Doc[]; defaultOpen: boolean; onAdd: Props["onAdd"]; onPreview: Props["onPreview"] }) {
   const [open, setOpen] = useState(defaultOpen)
-  const cov = scopeCoverage(docs, scope)
+  const cov = scopeCoverage(docs, scope, product)
   return (
     <div>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-4 py-2.5 text-left hover:bg-surface">
@@ -158,7 +158,7 @@ function Group({ name, scope, topics, docs, defaultOpen, onAdd, onPreview }: { n
       {open && (
         <ul className="pb-2">
           {topics.map((t) => {
-            const state = topicState(docs, scope, t.key)
+            const state = topicState(docs, scope, t.key, product)
             const covering = coveringDocs(docs, scope, t.key)
             const Icon = state === "done" ? Check : state === "partial" ? CircleDot : Circle
             return (

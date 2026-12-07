@@ -103,7 +103,8 @@ export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
           lead && approval
             ? [
                 ["Follow up", followUpLabel(approval.status)],
-                ["Score", lead.score ? <ScoreChip score={lead.score} /> : null],
+                // The scorer's tier (Lead score above) replaces the one the chat agent guessed when it saved the lead.
+                ["Score", lead.score && !thread.thread_scores ? <ScoreChip score={lead.score} /> : null],
                 ["Needs", lead.needs],
                 ["Location", lead.location],
                 ["Timeline", lead.timeline],
