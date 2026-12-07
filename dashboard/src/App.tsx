@@ -5,7 +5,7 @@ import { FullScreenLoader } from "@/components/states"
 import { ToastProvider } from "@/components/Toast"
 import { KnowledgeWatcher } from "@/features/agent/knowledge/KnowledgeWatcher"
 import { AccountProvider } from "@/features/auth/AccountProvider"
-import { AuthProvider } from "@/features/auth/AuthProvider"
+import { AuthProvider, useSession } from "@/features/auth/AuthProvider"
 import { RequireAuth } from "@/features/auth/guards"
 import { LoginPage } from "@/features/auth/LoginPage"
 import { OnboardingPage } from "@/features/auth/OnboardingPage"
@@ -14,9 +14,15 @@ import { InboxPage } from "@/features/inbox/InboxPage"
 
 const OverviewPage = lazy(() => import("@/features/overview/OverviewPage").then((m) => ({ default: m.OverviewPage })))
 const AgentPage = lazy(() => import("@/features/agent/AgentPage").then((m) => ({ default: m.AgentPage })))
+const HomePage = lazy(() => import("@/features/home/HomePage").then((m) => ({ default: m.HomePage })))
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })))
 
 const page = (element: ReactNode) => <Suspense fallback={<FullScreenLoader />}>{element}</Suspense>
+
+/** Signed-out visitors see the public home page; signed-in users go straight to their dashboard. */
+function Root() {
+  return useSession() ? <Navigate to="/overview" replace /> : page(<HomePage />)
+}
 
 const router = createBrowserRouter([
   {
@@ -26,6 +32,7 @@ const router = createBrowserRouter([
       </AuthProvider>
     ),
     children: [
+      { path: "/", element: <Root /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/signup", element: <SignupPage /> },
       {
