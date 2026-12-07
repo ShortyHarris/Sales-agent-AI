@@ -4,8 +4,8 @@ import { accentColors } from "@/lib/color"
 type Props = { name: string; color: string; logoUrl: string | null }
 
 export function WidgetPreview({ name, color, logoUrl }: Props) {
-  const { accent, foreground } = accentColors(color)
-  const paint = { backgroundColor: accent, color: foreground }
+  const { accent, foreground, needsEdge } = accentColors(color)
+  const paint = { backgroundColor: accent, color: foreground, boxShadow: needsEdge ? "inset 0 0 0 1px #e6e8eb" : undefined }
   return (
     <div className="space-y-4 rounded-2xl bg-surface p-4 xl:sticky xl:top-0 [&_*]:transition-colors [&_*]:duration-150" aria-label="Widget preview" role="img">
       <div className="overflow-hidden rounded-2xl border border-[#e6e8eb] bg-white text-[#111318]">
