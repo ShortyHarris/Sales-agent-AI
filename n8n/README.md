@@ -4,11 +4,11 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 
 | Workflow | ID | Purpose |
 |---|---|---|
-| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config |
-| Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price |
+| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config. Patch nodes add page detection, readable colours and product cards (each all or nothing) |
+| Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price. Has the `product_links` tool; `[[CARD: name]]` tags in the reply become `cards` in the response (Get Card Products, Attach Cards) |
 | Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
 | Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
-| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price, audience, availability, links and FAQs |
+| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price, audience, availability and FAQs. Gives the agent no raw links: it tags a product with `[[CARD: name]]` and the widget shows the card with its buttons |
 | Escalate to Human (agent tool) | VLG1QiOrZvhKENDn | Marks thread escalated, creates pending approval |
 | KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account (hybrid: meaning + keywords, `match_kb_chunks`) |
 | KB Ingest | xWC7Zq94LMm3nDOE | POST /webhook/kb-ingest: called by the `kb_enqueue_document` database trigger. Checks the `x-kb-secret` header against Vault, runs the worker, and on error marks the item `failed` with a plain-language reason |
@@ -17,7 +17,7 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 | KB Preview | DBUiy3qYwGDJn9X0 | POST /webhook/kb-preview: dashboard Try it. Checks the caller's Supabase token is a member of the account, then calls KB Answer |
 | KB Exam | MFm1EfuAvPMzyhc3 | POST /webhook/kb-exam: runs every saved exam question through KB Answer, grades against the must-mention words, saves results |
 | KB Refresh | yOv4jnzYjPPS2NqB | Daily 03:17 UTC: `kb_queue_refresh()` re-queues weekly web pages and websites last read 7+ days ago |
-| Lead Scoring | ONkx7sCvNGJA15Ez | Every 2 minutes: finds chats quiet for 90 seconds with new visitor messages (`threads_to_score`), scores fit and interest with Gemini against the business lead rules (`lead_scoring_context`), saves tier, reason and alerts (`save_thread_score`) and logs spend. Skips accounts over their monthly cap. Tier: hot needs fit and interest 70+, warm needs fit 40+ and interest 35+ |
+| Lead Scoring | ONkx7sCvNGJA15Ez | Every 2 minutes: finds chats quiet for 90 seconds with new visitor messages (`threads_to_score`), scores fit and interest with Gemini against the business lead rules (`lead_scoring_context`), saves tier, reason and alerts (`save_thread_score`) and logs spend. Skips accounts over their monthly cap. Tier: hot needs fit and interest 70+, warm needs fit 40+ and interest 35+. Also picks the products the visitor asked about (`save_thread_products`), shown in the Inbox |
 
 Retired: `KB Index Document` (MFxRM5Gin5Rb3Tw5) is archived in n8n; the KB Ingest pair replaces it.
 
