@@ -18,6 +18,7 @@ import { LiveStep } from "./LiveStep"
 import { ProductsStep, type ProductsState } from "./ProductsStep"
 import { STEPS } from "./Shell"
 import { TryStep, type Turn } from "./TryStep"
+import { useSiteFindings } from "./useSiteFindings"
 import { useSiteReading } from "./useSiteReading"
 
 const DEFAULT_COLOR = "#111318"
@@ -78,6 +79,7 @@ function Wizard() {
   const reading = useSiteReading()
   const [products, setProducts] = useState<ProductsState>({ drafts: [], search: "idle" })
   const [turns, setTurns] = useState<Turn[]>([])
+  useSiteFindings(reading, products, setProducts)
 
   const asked = Number(params.get("step"))
   const step = Number.isInteger(asked) && asked >= 1 && asked <= STEPS.length ? asked : 2
@@ -85,7 +87,7 @@ function Wizard() {
 
   async function edit({ name, website, color, logo }: Business) {
     const widget_logo_url = logo ? await uploadLogo(account.id, logo) : account.widget_logo_url
-    // A different website needs a fresh product search.
+    // A different website needs a fresh search.
     if (website !== account.website_url) setProducts({ drafts: [], search: "idle" })
     await update.mutateAsync({ name, website_url: website, widget_color: color, widget_logo_url })
     go(2)
@@ -95,7 +97,10 @@ function Wizard() {
     return <BusinessStep initial={{ name: account.name, website: account.website_url ?? "", color: account.widget_color, logoUrl: account.widget_logo_url }} onSubmit={edit} exitTo="/overview" />
   }
   if (step === 2) return <ProductsStep state={products} setState={setProducts} reading={reading} onStep={go} />
-  if (step === 3) return <CustomersStep onStep={go} />
+  if (step === 3) {
+    const finding = reading.phase === "finding" || reading.phase === "reading" || products.search === "busy"
+    return <CustomersStep suggestion={products.customers} finding={finding} onStep={go} />
+  }
   if (step === 4) return <TryStep turns={turns} setTurns={setTurns} reading={reading} onStep={go} />
   return <LiveStep onStep={go} onDone={() => navigate("/overview")} />
 }

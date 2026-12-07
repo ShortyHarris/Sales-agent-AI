@@ -1,4 +1,4 @@
-import { Plus, Upload } from "@/components/icons"
+import { Package, Plus, Upload } from "@/components/icons"
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Note } from "@/components/FormBits"
@@ -36,7 +36,9 @@ export function ProductsTab() {
   }, [asked, setParams])
   const activeCount = query.data?.filter((p) => p.active).length ?? 0
   const room = activeCount < MAX_ACTIVE_PRODUCTS
-  const add = (
+  // With nothing listed, the empty state holds the buttons, so the header does not repeat them.
+  const none = query.data?.length === 0
+  const add = !none && (
     <div className="flex gap-2">
       <Button size="sm" variant="outline" disabled={!query.data} onClick={() => setImporting(true)}>
         <Upload />
@@ -52,19 +54,20 @@ export function ProductsTab() {
     <div className="max-w-[960px] space-y-3">
         {!room && <Note>You have {activeCount} active products. The limit is {MAX_ACTIVE_PRODUCTS}. Turn one off to activate another.</Note>}
         <Card>
-          <CardHeader title={query.data ? `${activeCount} of ${MAX_ACTIVE_PRODUCTS} active` : "Your products"} action={add} />
+          <CardHeader title={query.data && !none ? `${activeCount} of ${MAX_ACTIVE_PRODUCTS} active` : "Your products"} action={add} />
           <QueryView
             query={query}
             isEmpty={(d) => d.length === 0}
             empty={
               <EmptyState
-                title="No products yet"
-                hint="Add what you sell so the agent can recommend it."
+                icon={Package}
+                title="Add the first thing you sell"
+                hint="Your agent uses your products to recommend the right one and quote its price."
                 action={
-                  <div className="flex flex-wrap justify-center gap-2">
+                  <>
                     <Button size="sm" onClick={() => edit("new")}>Add product</Button>
-                    <Button size="sm" variant="outline" onClick={() => setImporting(true)}>Find them on my website</Button>
-                  </div>
+                    <Button size="sm" variant="outline" onClick={() => setImporting(true)}>Import from website or CSV</Button>
+                  </>
                 }
               />
             }

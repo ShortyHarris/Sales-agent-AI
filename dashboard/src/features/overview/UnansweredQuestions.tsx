@@ -1,9 +1,26 @@
 import { Link } from "react-router-dom"
-import { EmptyState, QueryView } from "@/components/states"
+import { EmptyState, ListSkeleton, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { useKbGaps } from "@/features/agent/useKbGaps"
+import { useHasConversations } from "@/features/inbox/useHasConversations"
 import { formatShortTime } from "@/lib/format"
+
+function NoQuestions() {
+  const hasAny = useHasConversations()
+  if (hasAny === undefined) return <ListSkeleton rows={2} />
+  return (
+    <EmptyState
+      title={hasAny ? "Nothing unanswered" : "No questions yet"}
+      hint="Anything your agent cannot answer is listed here, so you can teach it."
+      action={
+        <Button asChild size="sm" variant="outline">
+          <Link to="/agent/knowledge">Add knowledge</Link>
+        </Button>
+      }
+    />
+  )
+}
 
 export function UnansweredQuestions() {
   const query = useKbGaps(5)
@@ -20,17 +37,7 @@ export function UnansweredQuestions() {
       <QueryView
         query={query}
         isEmpty={(d) => d.length === 0}
-        empty={
-          <EmptyState
-            title="Nothing unanswered"
-            hint="Add more knowledge so the agent stays ahead of new questions."
-            action={
-              <Button asChild size="sm" variant="outline">
-                <Link to="/agent/knowledge">Add knowledge</Link>
-              </Button>
-            }
-          />
-        }
+        empty={<NoQuestions />}
       >
         {(gaps) => (
           <ul className="divide-y">

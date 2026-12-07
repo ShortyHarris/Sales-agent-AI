@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import { dialogFooter } from "@/components/ui/dialog"
 import Papa from "papaparse"
 import { useMemo, useState } from "react"
@@ -158,7 +159,15 @@ function WebsiteSource({ onFound }: { onFound: (list: ImportedProduct[]) => void
   const [empty, setEmpty] = useState(false)
 
   if (sites.length === 0) {
-    return <Note>Your agent has not learned any web pages yet. Add your website in the Knowledge tab, wait until it is learned, then come back here.</Note>
+    return (
+      <Note>
+        Your agent has not learned any web pages yet.{" "}
+        <Link to="/agent/knowledge?add=website" className="font-medium text-brand underline-offset-4 hover:underline">
+          Add your website
+        </Link>
+        , wait until it is learned, then come back here.
+      </Note>
+    )
   }
 
   async function find() {

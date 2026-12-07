@@ -17,7 +17,7 @@ export function CopySnippet({ code }: { code: string }) {
 
   return (
     <div className="overflow-hidden rounded-xl border">
-      <pre className="whitespace-pre-wrap break-all bg-surface p-3 text-xs leading-5">
+      <pre className="whitespace-pre-wrap break-words bg-surface p-3 text-xs leading-5">
         <code>{code}</code>
       </pre>
       <div className="flex items-center justify-end gap-2 border-t px-2 py-1.5">

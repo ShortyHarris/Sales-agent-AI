@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { StatusBadge, scopeName } from "./bits"
 import { useChunks, useRelearn } from "./hooks"
-import { docWarnings, type Doc, type Product } from "./model"
+import { docWarnings, type Doc, type Product, isBusy } from "./model"
 
 const NOTES: Record<string, string> = {
   too_short: "Very short. More detail gives better answers.",
@@ -35,7 +35,13 @@ export function PreviewDrawer({ doc, products, onClose }: { doc: Doc | null; pro
               <RotateCcw /> Learn again
             </Button>
           </header>
-          <QueryView query={chunks} isEmpty={(d) => d.length === 0} empty={<EmptyState title="Nothing learned yet" hint="Facts appear here once your agent has finished reading." />}>
+          <QueryView query={chunks} isEmpty={(d) => d.length === 0} empty={
+              isBusy(doc) ? (
+                <EmptyState title="Still reading" hint="Facts appear here once your agent has finished." />
+              ) : (
+                <EmptyState title="No facts learned" hint="Try Learn again above. If it stays empty, add the text yourself." />
+              )
+            }>
             {(rows) => (
               <ol className="space-y-2">
                 {rows.map((c, i) => (

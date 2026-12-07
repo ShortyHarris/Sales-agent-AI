@@ -1,4 +1,4 @@
-import { Search } from "@/components/icons"
+import { Check, Inbox, Search } from "@/components/icons"
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { EmptyState, QueryView } from "@/components/states"
@@ -7,16 +7,17 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { ThreadRow } from "./ThreadRow"
 import { useDebounced } from "./useDebounced"
+import { useHasConversations } from "./useHasConversations"
 import { useThreads, type InboxTab } from "./useThreads"
 
 const tabs: { id: InboxTab; label: string; empty: string; hint: string }[] = [
-  { id: "all", label: "All", empty: "No conversations yet", hint: "Install the widget and send a first message." },
-  { id: "leads", label: "Leads", empty: "No leads yet", hint: "Leads appear when a visitor shares an email or phone number." },
-  { id: "hot", label: "Hot", empty: "No hot leads", hint: "Hot leads are people who fit and are ready to talk." },
-  { id: "warm", label: "Warm", empty: "No warm leads", hint: "Warm leads fit but are still deciding." },
+  { id: "all", label: "All", empty: "No conversations yet", hint: "Every chat with a visitor is listed here." },
+  { id: "leads", label: "Leads", empty: "No leads yet", hint: "Visitors who share an email or phone number are listed here." },
+  { id: "hot", label: "Hot", empty: "No hot leads yet", hint: "Hot leads are people who fit and are ready to talk." },
+  { id: "warm", label: "Warm", empty: "No warm leads yet", hint: "Warm leads fit but are still deciding." },
   { id: "cold", label: "Cold", empty: "No cold conversations", hint: "Cold means a weak fit or just browsing." },
-  { id: "human", label: "Needs human", empty: "Nothing needs you", hint: "Check your pending leads on the overview." },
-  { id: "closed", label: "Closed", empty: "No closed conversations", hint: "Open a conversation and close it when you are done." },
+  { id: "human", label: "Needs human", empty: "Nothing needs you", hint: "Chats your agent hands over to you will show up here." },
+  { id: "closed", label: "Closed", empty: "No closed conversations", hint: "Conversations you close are kept here." },
 ]
 
 const PAGE = 50
@@ -29,7 +30,64 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
   const [limit, setLimit] = useState(PAGE)
   const term = useDebounced(search.trim(), 300)
   const query = useThreads(tab, term, limit)
+  const hasAny = useHasConversations()
   const active = tabs.find((t) => t.id === tab) ?? tabs[0]!
+
+  const showTab = (next: InboxTab) => {
+    setTab(next)
+    setLimit(PAGE)
+  }
+
+  function emptyList() {
+    if (term)
+      return (
+        <EmptyState
+          icon={Search}
+          title="No matches"
+          hint={tab === "all" ? `No name, email or phone matches “${term}”.` : `Nothing under ${active.label} matches “${term}”.`}
+          action={
+            <>
+              {tab !== "all" && (
+                <Button size="sm" onClick={() => showTab("all")}>
+                  Search all
+                </Button>
+              )}
+              <Button size="sm" variant="outline" onClick={() => setSearch("")}>
+                Clear search
+              </Button>
+            </>
+          }
+        />
+      )
+    // On a wide screen the empty pane beside the list carries the way forward.
+    if (hasAny === false)
+      return (
+        <EmptyState
+          title={active.empty}
+          hint={active.hint}
+          action={
+            <Button asChild size="sm" className="md:hidden">
+              <Link to="/settings/install">Install widget</Link>
+            </Button>
+          }
+        />
+      )
+    return (
+      <EmptyState
+        icon={tab === "human" ? Check : Inbox}
+        tone={tab === "human" ? "done" : "neutral"}
+        title={active.empty}
+        hint={active.hint}
+        action={
+          tab !== "all" && (
+            <Button size="sm" variant="outline" onClick={() => showTab("all")}>
+              Show all conversations
+            </Button>
+          )
+        }
+      />
+    )
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -45,10 +103,7 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
               key={t.id}
               type="button"
               aria-pressed={tab === t.id}
-              onClick={() => {
-                setTab(t.id)
-                setLimit(PAGE)
-              }}
+              onClick={() => showTab(t.id)}
               className={cn("rounded-full px-2.5 py-1 text-xs font-medium transition-[transform,background-color,color] duration-150 motion-safe:active:scale-[0.97]", tab === t.id ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface")}
             >
               {t.label}
@@ -61,23 +116,7 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
           query={query}
           rows={6}
           isEmpty={(d) => d.length === 0}
-          empty={
-            term ? (
-              <EmptyState title="No matches" hint="Try a different name or email." />
-            ) : (
-              <EmptyState
-                title={active.empty}
-                hint={active.hint}
-                action={
-                  tab === "all" && (
-                    <Button asChild size="sm">
-                      <Link to="/settings/install">Install widget</Link>
-                    </Button>
-                  )
-                }
-              />
-            )
-          }
+          empty={emptyList()}
         >
           {(threads) => (
             <>

@@ -1,4 +1,4 @@
-import { ArrowLeft, PanelRight } from "@/components/icons"
+import { ArrowLeft, PanelRight, Search } from "@/components/icons"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { EmptyState, QueryView } from "@/components/states"
@@ -25,7 +25,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
       <QueryView
         query={query}
         isEmpty={(t) => t === null}
-        empty={<EmptyState title="Conversation not found" hint="It may belong to another business. Pick one from the list." action={backToInbox} />}
+        empty={<EmptyState icon={Search} title="Conversation not found" hint="It may belong to another business. Pick one from the list." action={backToInbox} />}
       >
         {(thread) =>
           thread && (

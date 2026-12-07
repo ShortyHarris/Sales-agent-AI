@@ -10,11 +10,17 @@ import { AuthField } from "@/features/auth/AuthParts"
 import { useUser } from "@/features/auth/AuthProvider"
 import { useUpdateAccount } from "@/features/auth/useUpdateAccount"
 import { errorMessage, normaliseUrl } from "@/lib/format"
+import type { Customers } from "./ProductsStep"
 import { Shell } from "./Shell"
 
 const GOAL_ICONS = { checkout: Package, book_call: MessageCircle, signup: UserPlus, callback: MessageSquare }
 
-type Props = { onStep: (step: number) => void }
+type Props = {
+  /** Read from the website; may arrive while this screen is open. */
+  suggestion?: Customers
+  finding: boolean
+  onStep: (step: number) => void
+}
 
 export function CustomersStep(props: Props) {
   const query = useLeadSetup()
@@ -28,19 +34,20 @@ export function CustomersStep(props: Props) {
 }
 
 /** The text box twin of AuthField. */
-function Area({ label, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+function Area({ label, fromSite, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; fromSite?: boolean }) {
   const id = useId()
   return (
     <div className="rounded-xl border border-solid border-hairline bg-white px-4 py-2.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
-      <label htmlFor={id} className="block text-[12px] font-semibold text-ink-muted">
+      <label htmlFor={id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-ink-muted">
         {label}
+        {fromSite && <span className="rounded-md bg-sky px-1.5 py-0.5 text-[11px] font-medium text-brand">From your website, you can edit</span>}
       </label>
       <textarea id={id} rows={2} maxLength={600} className="block w-full resize-none border-0 bg-transparent p-0 text-[16px] leading-6 text-ink-strong !outline-none placeholder:text-ink-muted/60" {...props} />
     </div>
   )
 }
 
-function CustomersForm({ setup, onStep }: Props & { setup: LeadSetup }) {
+function CustomersForm({ setup, suggestion, finding, onStep }: Props & { setup: LeadSetup }) {
   const { account } = useAccount()
   const user = useUser()
   const update = useUpdateAccount()
@@ -50,8 +57,11 @@ function CustomersForm({ setup, onStep }: Props & { setup: LeadSetup }) {
   const [booking, setBooking] = useState(account.booking_link ?? "")
   const [signup, setSignup] = useState(account.signup_link ?? "")
   const [phone, setPhone] = useState(account.business_phone ?? "")
-  const [serve, setServe] = useState(setup.settings.who_we_serve)
-  const [turnAway, setTurnAway] = useState(setup.settings.turn_away)
+  // Null until saved or typed, so the website's answer can fill it in without ever overwriting the owner.
+  const [serveTyped, setServe] = useState(setup.settings.who_we_serve || null)
+  const [turnAwayTyped, setTurnAway] = useState(setup.settings.turn_away || null)
+  const serve = serveTyped ?? suggestion?.who_we_serve ?? ""
+  const turnAway = turnAwayTyped ?? suggestion?.turn_away ?? ""
   const [email, setEmail] = useState(setup.settings.alert_emails[0] ?? user.email ?? "")
   const [error, setError] = useState<string | null>(null)
 
@@ -145,8 +155,13 @@ function CustomersForm({ setup, onStep }: Props & { setup: LeadSetup }) {
       nextLabel={save.isPending ? "Saving" : "Continue"}
       error={error}
     >
-      <Area label="Who do you serve?" placeholder="Small businesses with 5 to 50 staff in Lusaka" value={serve} onChange={(e) => setServe(e.target.value)} />
-      <Area label="Who do you turn away? (optional)" placeholder="Students looking for free work" value={turnAway} onChange={(e) => setTurnAway(e.target.value)} />
+      {finding && !serve && (
+        <p role="status" className="m-0 text-[14px] text-ink-muted motion-safe:animate-pulse">
+          Still reading your website. This fills in when it is done, or type it yourself.
+        </p>
+      )}
+      <Area label="Who do you serve?" placeholder="Small businesses with 5 to 50 staff in Lusaka" value={serve} fromSite={serveTyped === null && !!serve} onChange={(e) => setServe(e.target.value)} />
+      <Area label="Who do you turn away? (optional)" placeholder="Students looking for free work" value={turnAway} fromSite={turnAwayTyped === null && !!turnAway} onChange={(e) => setTurnAway(e.target.value)} />
       <AuthField label="Send hot leads to" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
     </Shell>
   )

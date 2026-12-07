@@ -1,22 +1,23 @@
 // Step 2: tick and correct what we found on the website, or add by hand.
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Plus } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { callAgent } from "@/features/agent/knowledge/api"
 import { MAX_ACTIVE_PRODUCTS, useImportProducts, useProducts, type ImportedProduct } from "@/features/agent/useProducts"
-import { useAccount } from "@/features/auth/AccountProvider"
-import { errorMessage, isHttpUrl } from "@/lib/format"
+import { errorMessage } from "@/lib/format"
 import { ReadingStatus } from "./ReadingStatus"
 import { Shell } from "./Shell"
 import type { SiteReading } from "./useSiteReading"
 
 export type Draft = ImportedProduct & { key: string; picked: boolean }
 
-const blank = (): Draft => ({ key: crypto.randomUUID(), picked: true, name: "", description: "", price_text: "", audience: "", product_url: "", checkout_url: "", availability: "available" })
+export const blank = (): Draft => ({ key: crypto.randomUUID(), picked: true, name: "", description: "", price_text: "", audience: "", product_url: "", checkout_url: "", availability: "available" })
 
-/** Kept by the wizard, so going back and forth does not lose the list or search twice. */
-export type ProductsState = { drafts: Draft[]; search: "idle" | "busy" | "done" | "failed" }
+/** Who the website says the business sells to, offered on the customers screen. */
+export type Customers = { who_we_serve: string; turn_away: string }
+
+/** What was found on the website, plus anything typed here. Kept by the wizard, so going back and forth loses nothing. */
+export type ProductsState = { drafts: Draft[]; search: "idle" | "busy" | "done" | "failed"; customers?: Customers }
 
 type Props = {
   state: ProductsState
@@ -26,32 +27,9 @@ type Props = {
 }
 
 export function ProductsStep({ state, setState, reading, onStep }: Props) {
-  const { account } = useAccount()
   const products = useProducts().data ?? []
   const save = useImportProducts()
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (reading.phase !== "done" || state.search !== "idle") return
-    setState((s) => ({ ...s, search: "busy" }))
-    callAgent<{ products?: Partial<ImportedProduct>[] }>("product-import", { account_id: account.id, document_ids: reading.ids.slice(0, 80) })
-      .then((res) => {
-        const found = (res.products ?? [])
-          .filter((p) => p.name)
-          .slice(0, 12)
-          .map((p, i) => ({
-            ...blank(),
-            picked: i < MAX_ACTIVE_PRODUCTS,
-            name: String(p.name),
-            description: String(p.description ?? ""),
-            price_text: String(p.price_text ?? ""),
-            audience: String(p.audience ?? ""),
-            product_url: isHttpUrl(String(p.product_url ?? "")) ? String(p.product_url) : "",
-          }))
-        setState((s) => ({ search: "done", drafts: [...s.drafts, ...found] }))
-      })
-      .catch(() => setState((s) => ({ ...s, search: "failed" })))
-  }, [reading.phase, reading.ids, state.search, account.id, setState])
 
   const edit = (key: string, changes: Partial<Draft>) => setState((s) => ({ ...s, drafts: s.drafts.map((d) => (d.key === key ? { ...d, ...changes } : d)) }))
   const known = new Set(products.map((p) => p.name.trim().toLowerCase()))

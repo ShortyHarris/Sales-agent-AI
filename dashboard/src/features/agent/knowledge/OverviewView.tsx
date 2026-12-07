@@ -93,7 +93,7 @@ export function OverviewView(p: Props) {
           isEmpty={(d) => d.length === 0}
           rows={3}
           skeleton={<div className="space-y-2 p-4"><Skeleton className="h-4 w-3/5" /><Skeleton className="h-4 w-2/5" /></div>}
-          empty={<EmptyState title="Nothing yet" hint="What your agent learns will show up here." />}
+          empty={<EmptyState title="No activity yet" hint="Each time your agent learns or updates something, it is noted here." />}
         >
           {(items) => (
             <ul className="divide-y">

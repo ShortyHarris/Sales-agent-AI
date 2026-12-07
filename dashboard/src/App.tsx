@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react"
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom"
 import { AppLayout } from "@/components/AppLayout"
+import { RouteMeta } from "@/components/RouteMeta"
 import { FullScreenLoader } from "@/components/states"
 import { ToastProvider } from "@/components/Toast"
 import { KnowledgeWatcher } from "@/features/agent/knowledge/KnowledgeWatcher"
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
   {
     element: (
       <AuthProvider>
+        <RouteMeta />
         <Outlet />
       </AuthProvider>
     ),

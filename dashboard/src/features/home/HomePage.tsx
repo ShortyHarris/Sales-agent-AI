@@ -23,14 +23,6 @@ const SLIDES = [
 const SLIDE_MS = 4500
 
 export function HomePage() {
-  useEffect(() => {
-    const previous = document.title
-    document.title = `${brand.name} - AI sales agent for outbound and inbound`
-    return () => {
-      document.title = previous
-    }
-  }, [])
-
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">

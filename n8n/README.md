@@ -9,7 +9,7 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 | Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
 | Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
 | Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price, audience, availability and FAQs. Gives the agent no raw links: it tags a product with `[[CARD: name]]` and the widget shows the card with its buttons |
-| Product Import | caCVkROJAAvq4Wrs | POST /webhook/product-import: dashboard Import products. Checks the caller is a member, reads the chosen learned pages (`kb_chunks`), asks Gemini for the products on them and returns them for review. Saves nothing itself; logs spend |
+| Product Import | caCVkROJAAvq4Wrs | POST /webhook/product-import: dashboard Import products. Checks the caller is a member, reads the chosen learned pages (`kb_chunks`), asks Gemini for the products on them (and who the business serves and turns away, used to pre-fill onboarding) and returns them for review. Saves nothing itself; logs spend |
 | Escalate to Human (agent tool) | VLG1QiOrZvhKENDn | Marks thread escalated, creates pending approval |
 | KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account (hybrid: meaning + keywords, `match_kb_chunks`) |
 | KB Ingest | xWC7Zq94LMm3nDOE | POST /webhook/kb-ingest: called by the `kb_enqueue_document` database trigger. Checks the `x-kb-secret` header against Vault, runs the worker, and on error marks the item `failed` with a plain-language reason |

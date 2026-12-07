@@ -1,15 +1,34 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
-import { EmptyState, QueryView } from "@/components/states"
+import { EmptyState, ListSkeleton, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useHasConversations } from "@/features/inbox/useHasConversations"
 import { NumbersTable } from "@/components/DataTable"
 import { axisTick, tooltipStyle } from "@/lib/chart"
 import { cn } from "@/lib/utils"
 import type { Days } from "./range"
 import { useConversationsPerDay } from "./useConversationsPerDay"
+
+function NoConversations({ days }: { days: Days }) {
+  const hasAny = useHasConversations()
+  if (hasAny === undefined) return <ListSkeleton rows={3} />
+  // Before the first chat, the leads card above already asks for the install.
+  if (!hasAny) return <EmptyState title="No conversations yet" hint="Your daily conversations will be charted here." />
+  return (
+    <EmptyState
+      title={`No conversations in the last ${days} days`}
+      hint="If that is unexpected, check the chat is still on your website."
+      action={
+        <Button asChild size="sm" variant="outline">
+          <Link to="/settings/install">Check the connection</Link>
+        </Button>
+      }
+    />
+  )
+}
 
 export function ConversationsChart({ days }: { days: Days }) {
   const query = useConversationsPerDay(days)
@@ -35,17 +54,7 @@ export function ConversationsChart({ days }: { days: Days }) {
           </div>
         }
         isEmpty={(d) => d.every((p) => p.conversations === 0)}
-        empty={
-          <EmptyState
-            title="No conversations in this period"
-            hint="Install the widget on your website to start receiving them."
-            action={
-              <Button asChild size="sm">
-                <Link to="/settings/install">Install widget</Link>
-              </Button>
-            }
-          />
-        }
+        empty={<NoConversations days={days} />}
       >
         {(data) => (
           <div className={cn("p-4 transition-opacity duration-150", query.isPlaceholderData && "opacity-50")}>

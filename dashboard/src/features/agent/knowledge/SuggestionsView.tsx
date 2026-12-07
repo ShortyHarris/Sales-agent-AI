@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { Field, FormError } from "@/components/FormBits"
-import { ChevronRight } from "@/components/icons"
+import { Check, ChevronRight, Lightbulb } from "@/components/icons"
 import { TagInput } from "@/components/TagInput"
 import { EmptyState, QueryView } from "@/components/states"
 import { useToast } from "@/components/Toast"
@@ -71,6 +71,29 @@ export function SuggestionsView({ query, products, scope }: Props) {
 
   const selected = list.find((g) => g.id === selectedId) ?? null
 
+  const [, setParams] = useSearchParams()
+  const showAllProducts = () =>
+    setParams((p) => {
+      const n = new URLSearchParams(p)
+      n.delete("product")
+      return n
+    }, { replace: true })
+
+  function emptyList() {
+    const about = scope === "all" ? null : scope === "business" ? "your whole business" : scopeName(scope, products)
+    const showAll = about && <Button size="sm" variant="outline" onClick={showAllProducts}>Show all products</Button>
+    if (filter === "open")
+      return <EmptyState icon={Check} tone="done" title={about ? `Nothing open for ${about}` : "All caught up"} hint="There are no questions waiting for an answer here." action={showAll} />
+    return (
+      <EmptyState
+        icon={Lightbulb}
+        title={filter === "answered" ? "No answered questions yet" : "Nothing dismissed"}
+        hint={filter === "answered" ? "Questions you teach your agent are kept here." : "Questions you dismiss are kept here."}
+        action={showAll}
+      />
+    )
+  }
+
   return (
     <QueryView
       query={query}
@@ -78,7 +101,8 @@ export function SuggestionsView({ query, products, scope }: Props) {
       empty={
         <Card>
           <EmptyState
-            title="Nothing to review"
+            icon={Lightbulb}
+            title="No questions to review yet"
             hint="Questions your agent couldn't answer, and places where your sources disagree, show up here."
             action={<Button asChild size="sm" variant="outline"><Link to="/agent/test">Test your agent</Link></Button>}
           />
@@ -92,7 +116,7 @@ export function SuggestionsView({ query, products, scope }: Props) {
             <div className="w-40"><Select value={sort} onValueChange={setSort} options={SORTS} /></div>
           </div>
           {list.length === 0 ? (
-            <EmptyState title={filter === "open" ? "All caught up" : "Nothing here"} hint={filter === "open" ? "Your agent has answers for everything visitors asked." : "Items you move here will be listed."} />
+            <Card>{emptyList()}</Card>
           ) : (
             <ul className="divide-y border-y">
               {list.map((g) => (

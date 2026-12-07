@@ -1,4 +1,4 @@
-// Change the product name and logo here (and the tab title in index.html).
+// Change the product name and logo here (and in index.html, site.webmanifest and the images in public/).
 export const brand = {
   name: "Nell",
   logo: "/logo.png", // for light backgrounds

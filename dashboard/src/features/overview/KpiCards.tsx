@@ -19,7 +19,9 @@ function Delta({ current, previous }: { current: number; previous: number }) {
   const Arrow = current > previous ? ArrowUp : current < previous ? ArrowDown : null
   const text =
     current === previous
-      ? "No change"
+      ? current === 0
+        ? "None yet"
+        : "No change"
       : previous === 0
         ? "Up from 0"
         : `${Math.abs(Math.round(((current - previous) / previous) * 100))}% from ${previous.toLocaleString()}`

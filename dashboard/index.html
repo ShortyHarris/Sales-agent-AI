@@ -4,11 +4,59 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Search and sharing. Crawlers that skip JavaScript only ever see these, so they describe the home page.
+         Per-route changes are in src/components/RouteMeta.tsx. __SITE_URL__ is filled in by vite.config.ts. -->
+    <title>Nell - AI sales agent for outbound and inbound</title>
+    <meta name="description" content="Nell is an AI sales agent that emails businesses that fit you, answers visitors on your website and sends you the ones ready to talk." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="application-name" content="Nell" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nell" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Nell - AI sales agent for outbound and inbound" />
+    <meta property="og:description" content="Find new customers by email and answer every visitor on your website. Nell sends you the ones ready to talk." />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nell: Find new customers. Answer every visitor. A shop worker helping a customer." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nell - AI sales agent for outbound and inbound" />
+    <meta name="twitter:description" content="Find new customers by email and answer every visitor on your website. Nell sends you the ones ready to talk." />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Nell: Find new customers. Answer every visitor. A shop worker helping a customer." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": "__SITE_URL__/#organization", "name": "Nell", "url": "__SITE_URL__/", "logo": "__SITE_URL__/icon-512.png" },
+          { "@type": "WebSite", "@id": "__SITE_URL__/#website", "name": "Nell", "url": "__SITE_URL__/", "publisher": { "@id": "__SITE_URL__/#organization" } },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Nell",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "__SITE_URL__/",
+            "image": "__SITE_URL__/og-image.jpg",
+            "description": "AI sales agent for outbound email and website chat.",
+            "publisher": { "@id": "__SITE_URL__/#organization" }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="128x128" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Inter:wght@400;500;600&display=swap" />
-    <title>Nell</title>
   </head>
   <body>
     <div id="root"></div>

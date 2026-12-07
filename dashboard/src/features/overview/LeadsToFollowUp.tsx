@@ -1,10 +1,12 @@
 // One list of people to get back to: newly flagged conversations first, then leads still waiting.
 import { Link } from "react-router-dom"
 import { ContactButton } from "@/components/ContactButton"
+import { Check, UserPlus } from "@/components/icons"
 import { ScoreChip } from "@/components/ScoreChip"
-import { EmptyState, QueryView } from "@/components/states"
+import { EmptyState, ListSkeleton, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
+import { useHasConversations } from "@/features/inbox/useHasConversations"
 import { contactAction } from "@/lib/contact"
 import { formatShortTime } from "@/lib/format"
 import { leadScore, parseLead, type Score } from "@/lib/lead"
@@ -97,6 +99,29 @@ function LeadRow({ row }: { row: Row }) {
   )
 }
 
+function NoLeads() {
+  const hasAny = useHasConversations()
+  if (hasAny === undefined) return <ListSkeleton rows={3} />
+  if (hasAny) return <EmptyState icon={Check} tone="done" title="You're caught up" hint="No leads are waiting for a reply." />
+  return (
+    <EmptyState
+      icon={UserPlus}
+      title="Your leads will appear here"
+      hint="When a visitor leaves an email or phone number, you can follow up from this list."
+      action={
+        <>
+          <Button asChild size="sm">
+            <Link to="/settings/install">Install widget</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/agent/test">Test the agent</Link>
+          </Button>
+        </>
+      }
+    />
+  )
+}
+
 export function LeadsToFollowUp() {
   const leads = useLeads()
   const alerts = useLeadAlerts()
@@ -124,17 +149,7 @@ export function LeadsToFollowUp() {
       <QueryView
         query={{ data: rows, error: leads.error, refetch: leads.refetch }}
         isEmpty={(d) => d.length === 0}
-        empty={
-          <EmptyState
-            title="No leads waiting"
-            hint="Try your own widget to see how a lead is captured."
-            action={
-              <Button asChild size="sm" variant="outline">
-                <Link to="/agent/test">Test the agent</Link>
-              </Button>
-            }
-          />
-        }
+        empty={<NoLeads />}
       >
         {(list) => (
           <ul className="divide-y">

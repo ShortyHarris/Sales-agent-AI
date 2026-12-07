@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronRight, MoreHorizontal } from "@/components/icons"
+import { AlertTriangle, BookOpen, Check, ChevronRight, MoreHorizontal, Search } from "@/components/icons"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
@@ -26,6 +26,31 @@ type Props = {
   onPreview: (d: Doc) => void
   onReview: (d: Doc) => void
   onAdd: (tab?: "upload" | "website" | "text") => void
+}
+
+type NoRowsProps = {
+  status: string
+  filtered: boolean
+  /** The product being looked at, if the list is narrowed to one. */
+  about: string | null
+  onClear: () => void
+  onAdd: () => void
+}
+
+/** The list has sources, but none are showing: say why, and offer the way back. */
+function NoRows({ status, filtered, about, onClear, onAdd }: NoRowsProps) {
+  const showAll = <Button size="sm" variant="outline" onClick={onClear}>Show all sources</Button>
+  if (status === "attention") return <EmptyState icon={Check} tone="done" title="Nothing needs attention" hint="No problems with the sources in this view." action={showAll} />
+  if (about && !filtered)
+    return (
+      <EmptyState
+        icon={BookOpen}
+        title={`Nothing about ${about} yet`}
+        hint="Add pricing, details or common questions so your agent can answer for it."
+        action={<><Button size="sm" onClick={onAdd}>Add knowledge</Button>{showAll}</>}
+      />
+    )
+  return <EmptyState icon={Search} title="Nothing matches" hint="No source fits this search and these filters." action={<Button size="sm" variant="outline" onClick={onClear}>Clear filters</Button>} />
 }
 
 const STATUS_OPTIONS = [
@@ -56,6 +81,17 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const flashing = useFlashing()
+  // One update for both address filters: two in a row would overwrite each other.
+  const clearFilters = () => {
+    setSearch("")
+    setType("all")
+    setParams((p) => {
+      const n = new URLSearchParams(p)
+      n.delete("status")
+      n.delete("product")
+      return n
+    }, { replace: true })
+  }
 
   const [moving, setMoving] = useState<Doc[] | null>(null)
   const [editing, setEditing] = useState<Doc | null>(null)
@@ -96,14 +132,15 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
         empty={
           <Card>
             <EmptyState
-              title="Your agent doesn't know anything yet"
-              hint="Start with one of these. Each takes a minute."
+              icon={BookOpen}
+              title="Teach your agent about your business"
+              hint="It answers from your website, files and notes. Start with any one."
               action={
-                <div className="flex flex-wrap justify-center gap-2">
+                <>
                   <Button size="sm" onClick={() => onAdd("website")}>Import website</Button>
                   <Button size="sm" variant="outline" onClick={() => onAdd("upload")}>Upload files</Button>
                   <Button size="sm" variant="outline" onClick={() => onAdd("text")}>Write pricing</Button>
-                </div>
+                </>
               }
             />
           </Card>
@@ -141,7 +178,13 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
 
               <Card className="overflow-x-auto">
                 {rows.length === 0 ? (
-                  <EmptyState title="Nothing matches" hint="Try a different filter or search." action={<Button size="sm" variant="outline" onClick={() => { setSearch(""); setType("all"); setStatus("all") }}>Clear filters</Button>} />
+                  <NoRows
+                    status={status}
+                    filtered={Boolean(search.trim()) || type !== "all" || status !== "all"}
+                    about={scope === "all" ? null : scope === "business" ? "your whole business" : scopeName(scope, products)}
+                    onClear={clearFilters}
+                    onAdd={() => onAdd()}
+                  />
                 ) : (
                   <table className="w-full min-w-[720px] text-left">
                     <thead className="border-b text-xs text-muted">

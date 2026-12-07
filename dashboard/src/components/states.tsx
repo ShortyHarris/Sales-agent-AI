@@ -1,8 +1,9 @@
-import { AlertCircle } from "@/components/icons"
+import { AlertCircle, type LucideIcon } from "@/components/icons"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { errorMessage } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
@@ -17,12 +18,35 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   )
 }
 
-export function EmptyState({ title, hint, action }: { title: string; hint: string; action?: ReactNode }) {
+type EmptyStateProps = {
+  /** What will fill this space, or that it needs. */
+  title: string
+  hint: string
+  /** The way forward. At most one primary button on a screen. */
+  action?: ReactNode
+  /** For a main surface. Leave out in small cards and side panels, where several can show at once. */
+  icon?: LucideIcon
+  /** "done" marks an empty list that is good news, such as nothing left to answer. */
+  tone?: "neutral" | "done"
+}
+
+/**
+ * Pick the message by why the space is empty: not used yet (say what appears and how to start),
+ * nothing found (offer to undo the filter), or all done (say so, ask for nothing).
+ * Never render one while the data is still loading.
+ */
+export function EmptyState({ title, hint, action, icon: Icon, tone = "neutral" }: EmptyStateProps) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 py-10 text-center">
-      <p className="font-medium">{title}</p>
-      <p className="max-w-sm text-muted">{hint}</p>
-      {action && <div className="mt-3">{action}</div>}
+    // A search or filter that finds nothing changes the page, so screen readers are told.
+    <div role="status" className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center duration-200 animate-in fade-in-0">
+      {Icon && (
+        <span aria-hidden className={cn("mb-3 flex size-12 items-center justify-center rounded-full", tone === "done" ? "bg-emerald-50 text-emerald-700" : "bg-sky text-brand")}>
+          <Icon className="size-6" />
+        </span>
+      )}
+      <p className="type-title text-balance">{title}</p>
+      <p className="mt-1 max-w-sm text-muted">{hint}</p>
+      {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   )
 }
