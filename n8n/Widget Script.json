@@ -63,6 +63,17 @@
       "main": [
         [
           {
+            "node": "Patch Section Nudges",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patch Section Nudges": {
+      "main": [
+        [
+          {
             "node": "Send Script",
             "type": "main",
             "index": 0
@@ -197,23 +208,22 @@
       }
     },
     {
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "const original = $input.first().json.js;\nconst swaps = [\n  ['s=t.logo_url||\"data:image', '__L=function(h){var x=h.slice(1);if(x.length<5)x=x.replace(/./g,function(c){return c+c});x=x.slice(0,6);var v=[0,2,4].map(function(i){var c=parseInt(x.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}(o),__on=(__L+.05)*(__L+.05)<=.0599?\"#fff\":\"#111318\",__acc=__L<=.3?o:\"#111318\",__edge=__L>.5?\"var(--line)\":\"transparent\",s=t.logo_url||\"data:image'],\n  ['.w{--brand:\"+o+\";--acc:var(--brand);', '.w{--brand:\"+o+\";--on:\"+__on+\";--edge:\"+__edge+\";--acc:\"+__acc+\";'],\n  ['@media (prefers-color-scheme:dark){.w{--acc:', '@media (prefers-color-scheme:dark){.w{--edge:var(--line);--acc:'],\n  ['.u .bub{background:var(--brand);color:#fff}', '.u .bub{background:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge)}'],\n  ['.act.primary{background:var(--brand);border-color:var(--brand);color:#fff}', '.act.primary{background:var(--brand);border-color:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge)}'],\n  ['background:var(--brand);color:#fff;cursor:pointer;display:grid', 'background:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer;display:grid'],\n  [':focus-visible{outline:2px solid var(--brand)', ':focus-visible{outline:2px solid var(--acc)']\n];\nlet js = original;\nconst missing = [];\nswaps.forEach(function (s, i) {\n  if (js.split(s[0]).length !== 2) { missing.push(i); return; }\n  js = js.replace(s[0], function () { return s[1]; });\n});\n// all or nothing: if the base script changed, serve it untouched\nreturn [{ json: { js: missing.length ? original : js, patched: !missing.length, missing: missing } }];\n"
-      },
+      "id": "a95accb3-fa32-4e8a-b947-5709c20d8b5a",
       "name": "Patch Colors",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1100,
         200
-      ]
+      ],
+      "parameters": {
+        "jsCode": "const original = $input.first().json.js;\nconst swaps = [\n  ['s=t.logo_url||\"data:image', '__L=function(h){var x=h.slice(1);if(x.length<5)x=x.replace(/./g,function(c){return c+c});x=x.slice(0,6);var v=[0,2,4].map(function(i){var c=parseInt(x.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}(o),__on=(__L+.05)*(__L+.05)<=.0599?\"#fff\":\"#111318\",__acc=__L<=.3?o:\"#111318\",__edge=__L>.5?\"var(--line)\":\"transparent\",s=t.logo_url||\"data:image'],\n  ['.w{--brand:\"+o+\";--acc:var(--brand);', '.w{--brand:\"+o+\";--on:\"+__on+\";--edge:\"+__edge+\";--acc:\"+__acc+\";'],\n  ['@media (prefers-color-scheme:dark){.w{--acc:', '@media (prefers-color-scheme:dark){.w{--edge:var(--line);--acc:'],\n  ['.u .bub{background:var(--brand);color:#fff}', '.u .bub{background:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge)}'],\n  ['.act.primary{background:var(--brand);border-color:var(--brand);color:#fff}', '.act.primary{background:var(--brand);border-color:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge)}'],\n  ['background:var(--brand);color:#fff;cursor:pointer;display:grid', 'background:var(--brand);color:var(--on);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer;display:grid'],\n  [':focus-visible{outline:2px solid var(--brand)', ':focus-visible{outline:2px solid var(--acc)']\n];\nlet js = original;\nconst missing = [];\nswaps.forEach(function (s, i) {\n  if (js.split(s[0]).length !== 2) { missing.push(i); return; }\n  js = js.replace(s[0], function () { return s[1]; });\n});\n// all or nothing: if the base script changed, serve it untouched\nreturn [{ json: { js: missing.length ? original : js, patched: !missing.length, missing: missing } }];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "const original = $input.first().json.js;\nconst CSS = '.cards{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px;align-items:stretch}.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);max-width:85%}.card h4{margin:0;font-size:14px;font-weight:600;line-height:1.3}.card .pr{font-size:13px;margin-top:2px}.card .au{font-size:12px;opacity:.7;margin-top:2px}.card .av{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--btn);margin-top:5px}.card .ca{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}';\nconst RENDER = 'function sacd(c){try{if(!Array.isArray(c)||!c.length)return;if(!z(\"sacss\")){var st=document.createElement(\"style\");st.id=\"sacss\";st.textContent=' + JSON.stringify(CSS) + ';(v.host?v:document.head).appendChild(st)}var ok=function(u){return/^https?:\\\\/\\\\//i.test(String(u||\"\"))},d=document.createElement(\"div\");d.className=\"row a cards\";d.innerHTML=c.slice(0,2).map(function(p){var b=[];ok(p.buy_url)&&b.push(\\'<a class=\"act primary\" href=\"\\'+Q(p.buy_url)+\\'\"\\'+T(p.buy_url)+\">\"+Q(p.buy_label||\"Buy now\")+\"</a>\");ok(p.url)&&b.push(\\'<a class=\"act\" href=\"\\'+Q(p.url)+\\'\"\\'+T(p.url)+\">See details</a>\");return\\'<div class=\"card\"><h4>\\'+Q(p.name||\"\")+\"</h4>\"+(p.price?\\'<div class=\"pr\">\\'+Q(p.price)+\"</div>\":\"\")+(p.audience?\\'<div class=\"au\">For \\'+Q(p.audience)+\"</div>\":\"\")+(p.availability?\\'<span class=\"av\">\\'+Q(p.availability)+\"</span>\":\"\")+(b.length?\\'<div class=\"ca\">\\'+b.join(\"\")+\"</div>\":\"\")+\"</div>\"}).join(\"\");z(\"msgs\").appendChild(d);L=\"\";O()}catch(t){}}';\nconst swaps = [\n  ['function O(){var t=z(\"msgs\");', RENDER + 'function O(){var t=z(\"msgs\");'],\n  ['}(t),i=0;!function t(){if(i>=e.length)return S=!1,void W();', '}(t),i=0,sac=t&&t.cards;!function t(){if(i>=e.length)return sacd(sac),S=!1,void W();']\n];\nlet js = original;\nconst missing = [];\nswaps.forEach(function (s, i) {\n  if (js.split(s[0]).length !== 2) { missing.push(i); return; }\n  js = js.replace(s[0], function () { return s[1]; });\n});\n// all or nothing: if the base script changed, serve it untouched\nreturn [{ json: { js: missing.length ? original : js, patched: !missing.length, missing: missing } }];\n"
-      },
+      "id": "3f033aab-6b45-4099-a87e-43ecd83c3f83",
       "name": "Patch Product Cards",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -221,7 +231,23 @@
         900,
         200
       ],
-      "id": "patch-product-cards"
+      "parameters": {
+        "jsCode": "const original = $input.first().json.js;\nconst CSS = '.cards{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px;align-items:stretch}.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);max-width:85%}.card h4{margin:0;font-size:14px;font-weight:600;line-height:1.3}.card .pr{font-size:13px;margin-top:2px}.card .au{font-size:12px;opacity:.7;margin-top:2px}.card .av{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--btn);margin-top:5px}.card .ca{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}';\nconst RENDER = 'function sacd(c){try{if(!Array.isArray(c)||!c.length)return;if(!z(\"sacss\")){var st=document.createElement(\"style\");st.id=\"sacss\";st.textContent=' + JSON.stringify(CSS) + ';(v.host?v:document.head).appendChild(st)}var ok=function(u){return/^https?:\\\\/\\\\//i.test(String(u||\"\"))},d=document.createElement(\"div\");d.className=\"row a cards\";d.innerHTML=c.slice(0,2).map(function(p){var b=[];ok(p.buy_url)&&b.push(\\'<a class=\"act primary\" href=\"\\'+Q(p.buy_url)+\\'\"\\'+T(p.buy_url)+\">\"+Q(p.buy_label||\"Buy now\")+\"</a>\");ok(p.url)&&b.push(\\'<a class=\"act\" href=\"\\'+Q(p.url)+\\'\"\\'+T(p.url)+\">See details</a>\");return\\'<div class=\"card\"><h4>\\'+Q(p.name||\"\")+\"</h4>\"+(p.price?\\'<div class=\"pr\">\\'+Q(p.price)+\"</div>\":\"\")+(p.audience?\\'<div class=\"au\">For \\'+Q(p.audience)+\"</div>\":\"\")+(p.availability?\\'<span class=\"av\">\\'+Q(p.availability)+\"</span>\":\"\")+(b.length?\\'<div class=\"ca\">\\'+b.join(\"\")+\"</div>\":\"\")+\"</div>\"}).join(\"\");z(\"msgs\").appendChild(d);L=\"\";O()}catch(t){}}';\nconst swaps = [\n  ['function O(){var t=z(\"msgs\");', RENDER + 'function O(){var t=z(\"msgs\");'],\n  ['}(t),i=0;!function t(){if(i>=e.length)return S=!1,void W();', '}(t),i=0,sac=t&&t.cards;!function t(){if(i>=e.length)return sacd(sac),S=!1,void W();']\n];\nlet js = original;\nconst missing = [];\nswaps.forEach(function (s, i) {\n  if (js.split(s[0]).length !== 2) { missing.push(i); return; }\n  js = js.replace(s[0], function () { return s[1]; });\n});\n// all or nothing: if the base script changed, serve it untouched\nreturn [{ json: { js: missing.length ? original : js, patched: !missing.length, missing: missing } }];\n"
+      }
+    },
+    {
+      "name": "Patch Section Nudges",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Section-aware nudges: read what is on screen, wait for the visitor to pause, avoid cookie banners,\n// at most 2 nudges per page view, stop after the visitor closes the bubble. All or nothing.\nconst original = $input.first().json.js;\nconst OLD = \"function at(){M={nudge:\\\"\\\",chips:[]},z(\\\"badge\\\").classList.remove(\\\"show\\\");if(clearTimeout(H),Y(),!I()&&!h[it()]){var t=it();H=setTimeout(function(){var e=X();U(\\\"page-nudge\\\",{widget_key:a,page_heading:e.page_heading,page_url:e.page_url,page_title:e.page_title}).then(function(e){t===it()&&e&&e.nudge&&!I()&&(M={nudge:e.nudge,chips:e.chips||[]},h[t]=!0,D(\\\"shown\\\",h),z(\\\"tmsg\\\").textContent=e.nudge,z(\\\"tchips\\\").innerHTML=M.chips.map(function(t,e){return'<button class=\\\"chip\\\" data-i=\\\"'+e+'\\\">'+Q(t)+\\\"</button>\\\"}).join(\\\"\\\"),z(\\\"teaser\\\").classList.add(\\\"show\\\"),z(\\\"badge\\\").classList.add(\\\"show\\\"))})},1e3*Math.max(0,c))}}\";\nconst NEW = \"var SN,SN0;function snFix(el){for(var d=0;el&&el!==document.body&&el!==document.documentElement&&d<14;d++,el=el.parentElement){var p=getComputedStyle(el).position;if(p===\\\"fixed\\\"||p===\\\"sticky\\\")return el}return null}function snMask(s){return String(s).replace(/[^\\\\s@|]+@[^\\\\s@|]+\\\\.[^\\\\s@|]+/g,\\\"[email]\\\").replace(/\\\\+?\\\\d[\\\\d ()-]{7,}\\\\d/g,\\\"[number]\\\")}function snRead(){var vh=innerHeight,out=[],len=0,seen={},head=\\\"\\\",best=1e9;try{var els=document.body.querySelectorAll(\\\"h1,h2,h3,h4,p,li,dt,dd,td,th,blockquote,figcaption,label,button,a\\\");for(var i=0;i<els.length&&len<1100;i++){var el=els[i];if(el===f||f.contains(el))continue;var r=el.getBoundingClientRect();if(r.height<1||r.width<1||r.bottom<vh*.08||r.top>vh*.92)continue;if(el.closest(\\\"nav,footer,form,[aria-hidden=true],[hidden],[contenteditable]\\\"))continue;if(snFix(el))continue;var tg=el.tagName;if(/^(A|BUTTON|LI|TD|DD|LABEL)$/.test(tg)&&el.querySelector(\\\"p,h1,h2,h3,h4,li\\\"))continue;var x=(el.innerText||\\\"\\\").replace(/\\\\s+/g,\\\" \\\").trim();if(x.length<2||seen[x])continue;seen[x]=1;if(/^H[1-4]$/.test(tg)){var dd=Math.abs(r.top-vh*.25);if(dd<best){best=dd;head=x.slice(0,140)}}x=x.slice(0,220);out.push(x);len+=x.length+3}}catch(e){}var tx=snMask(out.join(\\\" | \\\")).slice(0,1100);return{section:snMask(head||tx.slice(0,80)),text:tx}}function snBlocked(){if(!document.elementsFromPoint)return!1;var W=innerWidth,H2=innerHeight,tw=Math.min(320,W-48),P=[[W-56,H2-56],[W-24-tw/2,H2-120],[W-24-tw/2,H2-190],[W-30-tw,H2-110],[W-30-tw,H2-180],[W-40,H2-150]];for(var i=0;i<P.length;i++){var st=document.elementsFromPoint(P[i][0],P[i][1]);for(var j=0;j<st.length;j++){var el=st[j];if(el===f||f.contains(el)||el===document.body||el===document.documentElement)continue;var fx=snFix(el);if(fx){var r=fx.getBoundingClientRect();if(r.width*r.height>15e3)return!0}}}return!1}function snShow(e){M={nudge:e.nudge,chips:e.chips||[]};var cs=innerWidth<600?M.chips.slice(0,1):M.chips;z(\\\"tmsg\\\").textContent=e.nudge;z(\\\"tchips\\\").innerHTML=cs.map(function(t,i){return'<button class=\\\"chip\\\" data-i=\\\"'+i+'\\\">'+Q(t)+\\\"</button>\\\"}).join(\\\"\\\");z(\\\"teaser\\\").classList.add(\\\"show\\\");z(\\\"badge\\\").classList.add(\\\"show\\\")}function snTry(){if(!SN)return;clearTimeout(SN.tm);if(I()){SN.off=!0;return}if(SN.off||SN.n>=2||SN.pend)return;var now=Date.now(),wait=1e3*Math.max(0,c)-(now-SN.t0);if(wait>0){SN.tm=setTimeout(snTry,wait+50);return}if(snBlocked()){SN.tm=setTimeout(snTry,1500);return}if(SN.n>0&&now-SN.last<12e3){SN.tm=setTimeout(snTry,12e3-(now-SN.last));return}var s=snRead(),pg=it(),k=location.pathname+\\\"#\\\"+s.section.toLowerCase().slice(0,80);if(k===SN.k||h[k])return;var x=X(),me=SN;me.pend=!0;U(\\\"page-nudge\\\",{widget_key:a,page_heading:x.page_heading,page_url:x.page_url,page_title:x.page_title,page_section:s.section,page_text:s.text}).then(function(e){me.pend=!1;if(me!==SN||pg!==it()||I()||me.off||!e||!e.nudge)return;h[k]=!0;D(\\\"shown\\\",h);if(e.nudge===M.nudge)return;me.k=k;me.n++;me.last=Date.now();snShow(e)})}function at(){M={nudge:\\\"\\\",chips:[]},z(\\\"badge\\\").classList.remove(\\\"show\\\");clearTimeout(H);if(SN)clearTimeout(SN.tm);Y();SN={k:\\\"\\\",n:0,off:!1,t0:Date.now(),last:0,tm:null,pend:!1};if(!SN0){SN0=1;z(\\\"tclose\\\").addEventListener(\\\"click\\\",function(){SN&&(SN.off=!0)});addEventListener(\\\"scroll\\\",function(){if(!SN||SN.off||SN.n>=2)return;clearTimeout(SN.tm);SN.tm=setTimeout(snTry,2500)},{passive:!0})}if(!I())SN.tm=setTimeout(snTry,1e3*Math.max(0,c))}\";\nconst ok = original.indexOf(OLD) !== -1;\nconst js = ok ? original.replace(OLD, function () { return NEW; }) : original;\nreturn [{ json: { js: js, patched: ok, missing: ok ? [] : [0] } }];\n"
+      }
     }
   ]
 }
