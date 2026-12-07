@@ -12,14 +12,9 @@ export function useLogoUpload() {
       const png = await toPng(file)
       const bucket = supabase.storage.from("logos")
       const path = `${account.id}/logo.png`
-      const options = { contentType: "image/png", cacheControl: "60" }
-      // Plain insert first: an upsert needs a storage read policy that does not exist yet.
-      const first = await bucket.upload(path, png, options)
-      if (first.error) {
-        if (!/exists|duplicate/i.test(first.error.message)) throw first.error
-        const replaced = await bucket.update(path, png, options)
-        if (replaced.error) throw new Error(`Could not replace the existing logo: ${replaced.error.message}`)
-      }
+      // Overwrites the account's logo in place. Needs the members' read rule on the logos bucket (logos_member_select).
+      const up = await bucket.upload(path, png, { contentType: "image/png", cacheControl: "60", upsert: true })
+      if (up.error) throw new Error(`Could not save the logo: ${up.error.message}`)
       const { publicUrl } = bucket.getPublicUrl(path).data
       // The path never changes, so a version stamp stops browsers showing the old file.
       await update.mutateAsync({ widget_logo_url: `${publicUrl}?v=${Date.now()}` })
