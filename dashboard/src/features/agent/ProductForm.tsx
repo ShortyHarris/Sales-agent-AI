@@ -1,3 +1,4 @@
+import { Plus, X } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import { Field, FormError } from "@/components/FormBits"
 import { Button } from "@/components/ui/button"
@@ -6,8 +7,8 @@ import { Select } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { isHttpUrl } from "@/lib/format"
 import type { Tables } from "@/types/db"
-import { GOALS } from "./labels"
-import { MAX_ACTIVE_PRODUCTS, useSaveProduct } from "./useProducts"
+import { AVAILABILITY, GOALS } from "./labels"
+import { MAX_ACTIVE_PRODUCTS, MAX_FAQS, readFaqs, useSaveProduct, type Faq } from "./useProducts"
 
 // The select cannot hold an empty value, so "no override" needs a name.
 const DEFAULT_STEP = "default"
@@ -22,7 +23,13 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
     price_text: product?.price_text ?? "",
     checkout_url: product?.checkout_url ?? "",
     next_step: product?.next_step ?? DEFAULT_STEP,
+    audience: product?.audience ?? "",
+    product_url: product?.product_url ?? "",
+    availability: product?.availability ?? "available",
   })
+  const [faqs, setFaqs] = useState<Faq[]>(() => readFaqs(product?.faqs))
+  const setFaq = (index: number, key: keyof Faq, value: string) =>
+    setFaqs((list) => list.map((f, i) => (i === index ? { ...f, [key]: value } : f)))
   const [active, setActive] = useState(product ? product.active : canActivate)
   const [invalid, setInvalid] = useState<string | null>(null)
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -31,7 +38,11 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
     e.preventDefault()
     const url = form.checkout_url.trim()
     if (!form.name.trim()) return setInvalid("Enter a name.")
+    const pageUrl = form.product_url.trim()
     if (url && !isHttpUrl(url)) return setInvalid("Checkout link must start with http:// or https://")
+    if (pageUrl && !isHttpUrl(pageUrl)) return setInvalid("Product page link must start with http:// or https://")
+    // A half-filled question is dropped rather than saved as a blank answer.
+    const cleanFaqs = faqs.map((f) => ({ q: f.q.trim(), a: f.a.trim() })).filter((f) => f.q && f.a)
     setInvalid(null)
     save.mutate(
       {
@@ -42,6 +53,10 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
           price_text: form.price_text.trim() || null,
           checkout_url: url || null,
           next_step: form.next_step === DEFAULT_STEP ? null : form.next_step,
+          audience: form.audience.trim() || null,
+          product_url: pageUrl || null,
+          availability: form.availability,
+          faqs: cleanFaqs,
           active,
         },
       },
@@ -68,7 +83,46 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
           )}
         </Field>
       </div>
-      <Field label="Checkout link">{(id) => <Input id={id} type="url" value={form.checkout_url} onChange={set("checkout_url")} />}</Field>
+      <Field label="Who it is for" hint="The agent uses this to match the product to the visitor.">
+        {(id) => <Input id={id} value={form.audience} onChange={set("audience")} placeholder="For example: Landlords with 40 or more beds." />}
+      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Product page link" hint="Where visitors can read more.">
+          {(id) => <Input id={id} type="url" value={form.product_url} onChange={set("product_url")} />}
+        </Field>
+        <Field label="Checkout link">{(id) => <Input id={id} type="url" value={form.checkout_url} onChange={set("checkout_url")} />}</Field>
+      </div>
+      <Field label="Availability">
+        {(id) => (
+          <Select
+            id={id}
+            value={form.availability}
+            onValueChange={(availability) => setForm((f) => ({ ...f, availability }))}
+            options={[...AVAILABILITY]}
+          />
+        )}
+      </Field>
+      <fieldset className="space-y-2">
+        <legend className="font-medium">Common questions</legend>
+        <p className="text-xs text-muted">Short answers the agent can give without looking anything up.</p>
+        {faqs.map((f, i) => (
+          <div key={i} className="flex items-start gap-2">
+            <div className="grid flex-1 gap-2">
+              <Input aria-label={`Question ${i + 1}`} placeholder="Question" value={f.q} onChange={(e) => setFaq(i, "q", e.target.value)} />
+              <Textarea aria-label={`Answer ${i + 1}`} placeholder="Answer" value={f.a} onChange={(e) => setFaq(i, "a", e.target.value)} />
+            </div>
+            <Button type="button" variant="ghost" size="icon" aria-label={`Remove question ${i + 1}`} onClick={() => setFaqs((list) => list.filter((_, n) => n !== i))}>
+              <X />
+            </Button>
+          </div>
+        ))}
+        {faqs.length < MAX_FAQS && (
+          <Button type="button" variant="outline" size="sm" onClick={() => setFaqs((list) => [...list, { q: "", a: "" }])}>
+            <Plus />
+            Add question
+          </Button>
+        )}
+      </fieldset>
       <label className="flex items-center gap-2">
         <Switch checked={active} disabled={!active && !canActivate} onCheckedChange={setActive} />
         <span>Active</span>

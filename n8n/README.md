@@ -8,7 +8,7 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 | Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price |
 | Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
 | Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
-| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price and checkout links |
+| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price, audience, availability, links and FAQs |
 | Escalate to Human (agent tool) | VLG1QiOrZvhKENDn | Marks thread escalated, creates pending approval |
 | KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account (hybrid: meaning + keywords, `match_kb_chunks`) |
 | KB Ingest | xWC7Zq94LMm3nDOE | POST /webhook/kb-ingest: called by the `kb_enqueue_document` database trigger. Checks the `x-kb-secret` header against Vault, runs the worker, and on error marks the item `failed` with a plain-language reason |

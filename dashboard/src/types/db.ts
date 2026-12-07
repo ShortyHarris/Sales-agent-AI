@@ -772,35 +772,47 @@ export type Database = {
         Row: {
           account_id: string
           active: boolean
+          audience: string | null
+          availability: string
           checkout_url: string | null
           created_at: string
           description: string | null
+          faqs: Json
           id: string
           name: string
           next_step: string | null
           price_text: string | null
+          product_url: string | null
         }
         Insert: {
           account_id: string
           active?: boolean
+          audience?: string | null
+          availability?: string
           checkout_url?: string | null
           created_at?: string
           description?: string | null
+          faqs?: Json
           id?: string
           name: string
           next_step?: string | null
           price_text?: string | null
+          product_url?: string | null
         }
         Update: {
           account_id?: string
           active?: boolean
+          audience?: string | null
+          availability?: string
           checkout_url?: string | null
           created_at?: string
           description?: string | null
+          faqs?: Json
           id?: string
           name?: string
           next_step?: string | null
           price_text?: string | null
+          product_url?: string | null
         }
         Relationships: [
           {

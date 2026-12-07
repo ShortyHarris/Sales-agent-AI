@@ -52,10 +52,10 @@ function ScoreSection({ thread }: { thread: ThreadDetail }) {
         {score.positives.length > 0 && <p className="text-muted">Good signs: {score.positives.join(", ")}</p>}
         {score.negatives.length > 0 && <p className="text-muted">Warning signs: {score.negatives.join(", ")}</p>}
         <div className="flex gap-2 pt-1" role="group" aria-label="Was this a good lead?">
-          <Button type="button" size="sm" variant={score.owner_label === "good" ? "solid" : "outline"} aria-pressed={score.owner_label === "good"} disabled={label.isPending} onClick={() => pick("good")}>
+          <Button type="button" size="sm" variant={score.owner_label === "good" ? "default" : "outline"} aria-pressed={score.owner_label === "good"} disabled={label.isPending} onClick={() => pick("good")}>
             Good lead
           </Button>
-          <Button type="button" size="sm" variant={score.owner_label === "waste" ? "solid" : "outline"} aria-pressed={score.owner_label === "waste"} disabled={label.isPending} onClick={() => pick("waste")}>
+          <Button type="button" size="sm" variant={score.owner_label === "waste" ? "default" : "outline"} aria-pressed={score.owner_label === "waste"} disabled={label.isPending} onClick={() => pick("waste")}>
             Waste of time
           </Button>
         </div>
