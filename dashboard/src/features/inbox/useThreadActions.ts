@@ -41,3 +41,22 @@ export function useSetThreadStatus() {
     onSettled: invalidate,
   })
 }
+
+export function useLabelLead() {
+  const { account } = useAccount()
+  const invalidate = useInvalidateAccount()
+  return useMutation({
+    mutationFn: async ({ threadId, label }: { threadId: string; label: "good" | "waste" | null }) => {
+      unwrap(
+        await supabase
+          .from("thread_scores")
+          .update({ owner_label: label, owner_label_at: label ? new Date().toISOString() : null })
+          .eq("account_id", account.id)
+          .eq("thread_id", threadId)
+          .select("thread_id")
+          .single(),
+      )
+    },
+    onSettled: invalidate,
+  })
+}

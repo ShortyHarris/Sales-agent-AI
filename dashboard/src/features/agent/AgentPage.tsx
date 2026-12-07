@@ -3,6 +3,7 @@ import { Page } from "@/components/Page"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BehaviourTab } from "./BehaviourTab"
 import { KnowledgeTab } from "./knowledge/KnowledgeTab"
+import { LeadsTab } from "./leads/LeadsTab"
 import { ProductsTab } from "./ProductsTab"
 import { TestTab } from "./TestTab"
 import { useKbGaps } from "./useKbGaps"
@@ -10,6 +11,7 @@ import { useKbGaps } from "./useKbGaps"
 const tabs = [
   { id: "products", label: "Products", Content: ProductsTab },
   { id: "knowledge", label: "Knowledge", Content: KnowledgeTab },
+  { id: "leads", label: "Leads", Content: LeadsTab },
   { id: "behaviour", label: "Behaviour", Content: BehaviourTab },
   { id: "test", label: "Test", Content: TestTab },
 ]

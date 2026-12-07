@@ -25,7 +25,10 @@ export function accentColors(color: string | null | undefined) {
   const lum = luminance(accent)
   return {
     accent,
-    foreground: lum > 0.4 ? FALLBACK_ACCENT : "#ffffff",
+    // Same rule as the live widget: pick whichever of dark or white text has more contrast.
+    foreground: (lum + 0.05) ** 2 <= 0.0599 ? "#ffffff" : FALLBACK_ACCENT,
+    // Near-white colors vanish on a white panel, so the preview and widget add a thin edge.
+    needsEdge: lum > 0.5,
   }
 }
 
