@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { formatShortTime } from "@/lib/format"
 import { currentLead, parseLead } from "@/lib/lead"
 import { cn } from "@/lib/utils"
+import { ChannelTag } from "./ChannelTag"
 import { statusLabel } from "./labels"
 import type { ThreadListItem } from "./useThreads"
 
@@ -23,6 +24,7 @@ export function ThreadRow({ thread, selected }: { thread: ThreadListItem; select
         <div className="min-w-0">
           <div className="flex items-baseline gap-2">
             <span className="truncate font-medium">{thread.contact_name || "Visitor"}</span>
+            <ChannelTag channel={thread.channel} className="self-center" />
             <span className="ml-auto shrink-0 text-xs tabular-nums text-muted">{formatShortTime(last?.created_at ?? thread.updated_at)}</span>
           </div>
           <p className="truncate text-[13px] text-muted">
