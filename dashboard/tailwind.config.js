@@ -9,6 +9,9 @@ export default {
       fontFamily: {
         sans: ['"Geist Variable"', "system-ui", "sans-serif"],
         display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        // Public home page: serif display over Inter, as in the editorial redesign.
+        serif: ["Fraunces", "Georgia", '"Times New Roman"', "serif"],
+        inter: ["Inter", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
       },
       colors: {
         canvas: "#0b0c0f",
@@ -20,6 +23,12 @@ export default {
         danger: "#f97066",
         warning: "#fdb022",
         accent: { DEFAULT: "var(--accent)", fg: "var(--accent-fg)" },
+        // Public home page palette (light, one purple for calls to action).
+        brand: { DEFAULT: "#7412ef", deep: "#5b0fc2" },
+        "ink-strong": "#111111",
+        "ink-muted": "#4a4a4a",
+        hairline: "#d9d9d9",
+        night: "#0e0b09",
       },
       borderColor: { DEFAULT: "#2a2e37" },
       transitionTimingFunction: {

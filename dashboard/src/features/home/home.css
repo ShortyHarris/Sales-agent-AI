@@ -1,0 +1,31 @@
+/* Hero: darker on the left and at the bottom so the white headline reads over any of the rotating photos.
+   On a phone the text sits at the bottom, so the shade there is top-and-bottom only. */
+.home-editorial .hero-shade {
+  background:
+    linear-gradient(90deg, rgba(10, 8, 6, 0.82) 0%, rgba(10, 8, 6, 0.55) 38%, rgba(10, 8, 6, 0.05) 70%),
+    linear-gradient(180deg, rgba(10, 8, 6, 0.5) 0%, rgba(10, 8, 6, 0) 22%, rgba(10, 8, 6, 0.7) 100%);
+}
+@media (max-width: 1023px) {
+  .home-editorial .hero-shade {
+    background: linear-gradient(180deg, rgba(10, 8, 6, 0.55) 0%, rgba(10, 8, 6, 0.1) 28%, rgba(10, 8, 6, 0.55) 55%, rgba(10, 8, 6, 0.9) 100%);
+  }
+}
+/* Shade over the closing photo so the white headline always reads. */
+.home-editorial .cta-shade {
+  background: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(10, 8, 6, 0.72) 0%, rgba(10, 8, 6, 0.5) 70%, rgba(10, 8, 6, 0.35) 100%);
+}
+@media (max-width: 767px) {
+  .home-editorial .cta-shade {
+    background: radial-gradient(ellipse 90% 60% at 50% 50%, rgba(10, 8, 6, 0.75) 0%, rgba(10, 8, 6, 0.55) 100%);
+  }
+}
+/* The dashboard is dark; the public page is light and scrolls smoothly to its sections. */
+html:has(.home-editorial) {
+  background: #ffffff;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.home-editorial) {
+    scroll-behavior: auto;
+  }
+}
