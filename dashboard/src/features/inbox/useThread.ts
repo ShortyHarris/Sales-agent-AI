@@ -13,7 +13,7 @@ export function useThread(threadId: string) {
       unwrap(
         await supabase
           .from("threads")
-          .select("*, approvals(id, kind, status, payload, created_at)")
+          .select("*, approvals(id, kind, status, payload, created_at), thread_scores(tier, fit, intent, reason, route, positives, negatives, owner_label, scored_at)")
           .eq("account_id", account.id)
           .eq("id", threadId)
           .maybeSingle(),

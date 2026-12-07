@@ -9,7 +9,8 @@ import type { ThreadListItem } from "./useThreads"
 
 export function ThreadRow({ thread, selected }: { thread: ThreadListItem; selected: boolean }) {
   const lead = currentLead(thread.approvals)
-  const score = lead ? parseLead(lead.payload).score : undefined
+  const scored = thread.thread_scores?.tier
+  const score = (scored === "hot" || scored === "warm" || scored === "cold" ? scored : undefined) ?? (lead ? parseLead(lead.payload).score : undefined)
   const flagged = thread.status === "escalated" || thread.status === "closed"
   const last = thread.messages[0]
   return (
@@ -28,6 +29,7 @@ export function ThreadRow({ thread, selected }: { thread: ThreadListItem; select
             {last && last.role !== "user" && <span className="text-ink/70">{last.role === "human" ? "Team: " : "Agent: "}</span>}
             {last?.content ?? "No messages yet"}
           </p>
+          {thread.thread_scores?.reason && <p className="mt-0.5 truncate text-xs text-muted">{thread.thread_scores.reason}</p>}
           {(score || flagged) && (
             <div className="mt-1.5 flex gap-1.5">
               <ScoreChip score={score} />

@@ -318,6 +318,230 @@ export type Database = {
           },
         ]
       }
+      lead_settings: {
+        Row: {
+          account_id: string
+          who_we_serve: string | null
+          countries: string | null
+          turn_away: string | null
+          alert_emails: string[]
+          alert_tiers: string[]
+          daily_summary: boolean
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          who_we_serve?: string | null
+          countries?: string | null
+          turn_away?: string | null
+          alert_emails?: string[]
+          alert_tiers?: string[]
+          daily_summary?: boolean
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          who_we_serve?: string | null
+          countries?: string | null
+          turn_away?: string | null
+          alert_emails?: string[]
+          alert_tiers?: string[]
+          daily_summary?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_settings_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: true
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_segments: {
+        Row: {
+          id: string
+          account_id: string
+          name: string
+          who: string | null
+          good_when: string | null
+          not_a_fit_when: string | null
+          min_size: number | null
+          size_unit: string | null
+          route: string
+          exceptions: string | null
+          questions: string[]
+          sort: number
+          active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          account_id: string
+          name: string
+          who?: string | null
+          good_when?: string | null
+          not_a_fit_when?: string | null
+          min_size?: number | null
+          size_unit?: string | null
+          route?: string
+          exceptions?: string | null
+          questions?: string[]
+          sort?: number
+          active?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          account_id?: string
+          name?: string
+          who?: string | null
+          good_when?: string | null
+          not_a_fit_when?: string | null
+          min_size?: number | null
+          size_unit?: string | null
+          route?: string
+          exceptions?: string | null
+          questions?: string[]
+          sort?: number
+          active?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_segments_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      thread_scores: {
+        Row: {
+          thread_id: string
+          account_id: string
+          segment_id: string | null
+          fit: number
+          intent: number
+          tier: string
+          reason: string | null
+          positives: string[]
+          negatives: string[]
+          route: string | null
+          page_url: string | null
+          messages_scored: number
+          scored_at: string
+          owner_label: string | null
+          owner_label_at: string | null
+        }
+        Insert: {
+          thread_id: string
+          account_id: string
+          segment_id?: string | null
+          fit: number
+          intent: number
+          tier: string
+          reason?: string | null
+          positives?: string[]
+          negatives?: string[]
+          route?: string | null
+          page_url?: string | null
+          messages_scored?: number
+          scored_at?: string
+          owner_label?: string | null
+          owner_label_at?: string | null
+        }
+        Update: {
+          thread_id?: string
+          account_id?: string
+          segment_id?: string | null
+          fit?: number
+          intent?: number
+          tier?: string
+          reason?: string | null
+          positives?: string[]
+          negatives?: string[]
+          route?: string | null
+          page_url?: string | null
+          messages_scored?: number
+          scored_at?: string
+          owner_label?: string | null
+          owner_label_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "thread_scores_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "thread_scores_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: true
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "thread_scores_segment_id_fkey"
+            columns: ["segment_id"]
+            isOneToOne: false
+            referencedRelation: "lead_segments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_alerts: {
+        Row: {
+          id: string
+          account_id: string
+          thread_id: string
+          tier: string
+          status: string
+          seen_at: string | null
+          created_at: string
+          sent_at: string | null
+        }
+        Insert: {
+          id?: string
+          account_id: string
+          thread_id: string
+          tier: string
+          status?: string
+          seen_at?: string | null
+          created_at?: string
+          sent_at?: string | null
+        }
+        Update: {
+          id?: string
+          account_id?: string
+          thread_id?: string
+          tier?: string
+          status?: string
+          seen_at?: string | null
+          created_at?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_alerts_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_alerts_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kb_gaps: {
         Row: {
           times_asked: number

@@ -12,6 +12,9 @@ import { useThreads, type InboxTab } from "./useThreads"
 const tabs: { id: InboxTab; label: string; empty: string; hint: string }[] = [
   { id: "all", label: "All", empty: "No conversations yet", hint: "Install the widget and send a first message." },
   { id: "leads", label: "Leads", empty: "No leads yet", hint: "Leads appear when a visitor shares an email or phone number." },
+  { id: "hot", label: "Hot", empty: "No hot leads", hint: "Hot leads are people who fit and are ready to talk." },
+  { id: "warm", label: "Warm", empty: "No warm leads", hint: "Warm leads fit but are still deciding." },
+  { id: "cold", label: "Cold", empty: "No cold conversations", hint: "Cold means a weak fit or just browsing." },
   { id: "human", label: "Needs human", empty: "Nothing needs you", hint: "Check your pending leads on the overview." },
   { id: "closed", label: "Closed", empty: "No closed conversations", hint: "Open a conversation and close it when you are done." },
 ]

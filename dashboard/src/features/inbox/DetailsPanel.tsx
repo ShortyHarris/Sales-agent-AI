@@ -2,7 +2,9 @@ import type { ReactNode } from "react"
 import { ScoreChip } from "@/components/ScoreChip"
 import { formatDateTime } from "@/lib/format"
 import { CONTACT_LABELS, currentLead, parseLead } from "@/lib/lead"
+import { Button } from "@/components/ui/button"
 import { ContactAvatar } from "./ContactAvatar"
+import { useLabelLead } from "./useThreadActions"
 import { channelLabel, followUpLabel, statusLabel } from "./labels"
 import type { ThreadDetail } from "./useThread"
 
@@ -28,6 +30,40 @@ function Section({ title, rows, empty }: { title: string; rows: [string, ReactNo
   )
 }
 
+
+const ROUTE_LABELS: Record<string, string> = { talk_to_team: "Talk to your team", self_serve: "Self-serve", not_a_fit: "Not a fit" }
+
+function ScoreSection({ thread }: { thread: ThreadDetail }) {
+  const label = useLabelLead()
+  const score = thread.thread_scores
+  if (!score) return null
+  const tier = score.tier === "hot" || score.tier === "warm" || score.tier === "cold" ? score.tier : undefined
+  const pick = (next: "good" | "waste") => label.mutate({ threadId: thread.id, label: score.owner_label === next ? null : next })
+  return (
+    <section className="border-b p-4">
+      <h3 className="mb-2.5 text-[13px] font-semibold">Lead score</h3>
+      <div className="space-y-2 text-[13px]">
+        <div className="flex items-center gap-2">
+          <ScoreChip score={tier} />
+          <span className="tabular-nums text-muted">Fit {score.fit} · Interest {score.intent}</span>
+        </div>
+        {score.reason && <p>{score.reason}</p>}
+        {score.route && <p className="text-muted">Suggested: {ROUTE_LABELS[score.route] ?? score.route}</p>}
+        {score.positives.length > 0 && <p className="text-muted">Good signs: {score.positives.join(", ")}</p>}
+        {score.negatives.length > 0 && <p className="text-muted">Warning signs: {score.negatives.join(", ")}</p>}
+        <div className="flex gap-2 pt-1" role="group" aria-label="Was this a good lead?">
+          <Button type="button" size="sm" variant={score.owner_label === "good" ? "solid" : "outline"} aria-pressed={score.owner_label === "good"} disabled={label.isPending} onClick={() => pick("good")}>
+            Good lead
+          </Button>
+          <Button type="button" size="sm" variant={score.owner_label === "waste" ? "solid" : "outline"} aria-pressed={score.owner_label === "waste"} disabled={label.isPending} onClick={() => pick("waste")}>
+            Waste of time
+          </Button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
   const approval = currentLead(thread.approvals)
   const lead = approval ? parseLead(approval.payload) : null
@@ -48,6 +84,7 @@ export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
           ["Consent", thread.contact_consent_at ? formatDateTime(thread.contact_consent_at) : null],
         ]}
       />
+      <ScoreSection thread={thread} />
       <Section
         title="Lead"
         empty="No lead captured in this conversation yet."
