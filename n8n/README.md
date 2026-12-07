@@ -4,7 +4,7 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 
 | Workflow | ID | Purpose |
 |---|---|---|
-| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config |
+| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config. Patch Colors picks readable text for the brand color (all or nothing) |
 | Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price |
 | Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
 | Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
