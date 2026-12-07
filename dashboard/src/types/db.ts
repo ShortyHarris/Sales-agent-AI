@@ -191,6 +191,7 @@ export type Database = {
           source_url: string | null
           status: string
           title: string
+          conflicts_checked_at: string | null
         }
         Insert: {
           source_type?: string
@@ -218,6 +219,7 @@ export type Database = {
           source_url?: string | null
           status?: string
           title: string
+          conflicts_checked_at?: string | null
         }
         Update: {
           source_type?: string
@@ -245,6 +247,7 @@ export type Database = {
           source_url?: string | null
           status?: string
           title?: string
+          conflicts_checked_at?: string | null
         }
         Relationships: [
           {
@@ -562,6 +565,8 @@ export type Database = {
           question: string
           resolved: boolean
           thread_id: string | null
+          conflict_document_id: string | null
+          conflict_detail: Json | null
         }
         Insert: {
           times_asked?: number
@@ -579,6 +584,8 @@ export type Database = {
           question: string
           resolved?: boolean
           thread_id?: string | null
+          conflict_document_id?: string | null
+          conflict_detail?: Json | null
         }
         Update: {
           times_asked?: number
@@ -596,6 +603,8 @@ export type Database = {
           question?: string
           resolved?: boolean
           thread_id?: string | null
+          conflict_document_id?: string | null
+          conflict_detail?: Json | null
         }
         Relationships: [
           {
