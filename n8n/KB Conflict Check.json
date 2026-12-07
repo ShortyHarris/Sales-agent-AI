@@ -1,0 +1,442 @@
+{
+  "name": "KB Conflict Check",
+  "nodes": [
+    {
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        176
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Find Unchecked Sources",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        224,
+        176
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/docs_to_conflict_check",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_limit: 3 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Get Close Passages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        176
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/kb_conflict_context",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_document_id: $json.document_id }) }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        176
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const c = $json || {};\nconst NL = String.fromCharCode(10);\nconst pairs = Array.isArray(c.pairs) ? c.pairs : [];\nconst others = [];\nconst blocks = pairs.slice(0, 8).map(function (p, i) {\n  const near = (Array.isArray(p.near) ? p.near : []).map(function (n) {\n    let k = others.findIndex(function (o) { return o.document_id === n.document_id; });\n    if (k < 0) { others.push({ document_id: n.document_id, title: n.title }); k = others.length - 1; }\n    return '  Other source B' + (k + 1) + ' (' + n.kind + ', \"' + String(n.title || '').slice(0, 80) + '\"):' + NL + '  ' + String(n.text || '').replace(/\\s+/g, ' ').slice(0, 1000);\n  });\n  return 'New source passage ' + (i + 1) + ':' + NL + String(p.text || '').replace(/\\s+/g, ' ').slice(0, 1000) + NL + near.join(NL);\n});\nconst rules = [\n  'You check a business knowledge base for contradictions before its website sales assistant uses it.',\n  'The NEW SOURCE is \"' + String(c.title || '').slice(0, 120) + '\" (' + (c.kind || 'source') + '). Each of its passages is followed by passages from OTHER SOURCES on a similar subject.',\n  'Report a conflict only when a visitor could get a different answer depending on which source is read: different prices, fees, discounts, sizes or limits, numbers, dates, hours, places, contact details, or a yes and no on the same policy.',\n  'Also report a number shown under the same label that means something else, for example a monthly price on one side and an annual price divided by 12 shown as per month on the other.',\n  'Do not report: one source only having more detail, different products or plans, different wording of the same fact, or facts that can both be true.',\n  'Combine related differences into one item, for example all plan prices in one item.',\n  'topic is the question a visitor would ask, for example: What are the monthly plan prices? this_says and other_says are the values each source gives, short and exact.',\n  'Reply with JSON only: {\"conflicts\": [{\"other\": \"B1\", \"topic\": string, \"this_says\": string, \"other_says\": string}]}. At most 5 items. Use [] when there is nothing to report.'\n].join(' ');\nconst prompt = rules + NL + NL + blocks.join(NL + NL);\nreturn { json: { has_pairs: blocks.length > 0 && others.length > 0, account_id: c.account_id, document_id: c.document_id, others: others, body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } } } };\n"
+      }
+    },
+    {
+      "name": "Anything To Compare?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        176
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.has_pairs }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Ask Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1120,
+        80
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7MySMwB2c4OqxOPi",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Parse Conflicts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        80
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const ctx = $('Build Prompt').item.json;\nconst r = $json || {};\nlet out = null;\ntry {\n  const raw = String(r.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''));\n  out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));\n} catch (e) { out = null; }\nconst u = r.usageMetadata || {};\nconst tin = Number(u.promptTokenCount || 0);\nconst tout = Number(u.candidatesTokenCount || 0);\nconst clean = function (v, n) { return String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, n); };\nconst items = (out && Array.isArray(out.conflicts) ? out.conflicts : []).map(function (x) {\n  x = x || {};\n  const m = String(x.other || '').match(/(\\d+)/);\n  const o = m ? ctx.others[Number(m[1]) - 1] : null;\n  return o ? { other_document_id: o.document_id, topic: clean(x.topic, 300), this_says: clean(x.this_says, 400), other_says: clean(x.other_says, 400) } : null;\n}).filter(function (x) { return x && x.topic && x.this_says && x.other_says; }).slice(0, 5);\n// When the read failed, Read OK? skips saving so the source is checked again on the next run.\nreturn { json: { ok: !!out, save: { p_account_id: ctx.account_id, p_document_id: ctx.document_id, p_items: items }, spend: { account_id: ctx.account_id, kind: 'llm', provider: 'gemini', tokens_in: tin, tokens_out: tout, cost_usd: Math.round(tin * 0.1 + tout * 0.4) / 1e6 } } };\n"
+      }
+    },
+    {
+      "name": "Read OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Parse Conflicts\").item.json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Save Conflicts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1792,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/save_kb_conflicts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($(\"Parse Conflicts\").item.json.save) }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Log Spend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2016,
+        80
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/spend_log",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($(\"Parse Conflicts\").item.json.spend) }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Mark Checked",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1120,
+        272
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/rpc/save_kb_conflicts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_account_id: $json.account_id, p_document_id: $json.document_id, p_items: [] }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Find Unchecked Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Unchecked Sources": {
+      "main": [
+        [
+          {
+            "node": "Get Close Passages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Close Passages": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Anything To Compare?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything To Compare?": {
+      "main": [
+        [
+          {
+            "node": "Ask Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Checked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Gemini": {
+      "main": [
+        [
+          {
+            "node": "Parse Conflicts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Conflicts": {
+      "main": [
+        [
+          {
+            "node": "Read OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read OK?": {
+      "main": [
+        [
+          {
+            "node": "Save Conflicts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Conflicts": {
+      "main": [
+        [
+          {
+            "node": "Log Spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

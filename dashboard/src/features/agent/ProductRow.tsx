@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 import type { Tables } from "@/types/db"
-import { goalLabel } from "./labels"
+import { availabilityLabel, goalLabel } from "./labels"
 import { useDeleteProduct, useUpdateProduct } from "./useProducts"
 
 type Props = { product: Tables<"products">; canActivate: boolean; onEdit: () => void; coverage?: { done: number; total: number } }
@@ -26,9 +26,10 @@ export function ProductRow({ product, canActivate, onEdit, coverage }: Props) {
       <div className={cn("min-w-0 flex-1 transition-opacity duration-150", !product.active && "opacity-60")}>
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{product.name}</span>
+          {product.availability !== "available" && <Badge variant="outline">{availabilityLabel(product.availability)}</Badge>}
           {product.next_step && <Badge variant="outline">{goalLabel(product.next_step)}</Badge>}
         </div>
-        <p className="truncate text-muted">{[product.price_text, product.description].filter(Boolean).join(" · ") || "No details"}</p>
+        <p className="truncate text-muted">{[product.price_text, product.audience, product.description].filter(Boolean).join(" · ") || "No details"}</p>
         <FormError error={update.error ?? remove.error} />
       </div>
       {coverage && product.active && (

@@ -5,6 +5,18 @@ import { supabase } from "@/lib/supabase"
 import type { TablesUpdate } from "@/types/db"
 
 export const MAX_ACTIVE_PRODUCTS = 4
+export const MAX_FAQS = 8
+
+export type Faq = { q: string; a: string }
+
+// faqs is stored as jsonb, so anything could be in there. Keep only well-formed pairs.
+export function readFaqs(value: unknown): Faq[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    const { q, a } = (item ?? {}) as { q?: unknown; a?: unknown }
+    return typeof q === "string" && typeof a === "string" ? [{ q, a }] : []
+  })
+}
 
 export type ProductInput = {
   name: string
@@ -12,6 +24,10 @@ export type ProductInput = {
   price_text: string | null
   checkout_url: string | null
   next_step: string | null
+  audience: string | null
+  product_url: string | null
+  availability: string
+  faqs: Faq[]
   active: boolean
 }
 
@@ -49,3 +65,36 @@ export const useDeleteProduct = () =>
   useProductMutation(async (accountId, id: string) => {
     unwrap(await supabase.from("products").delete().eq("account_id", accountId).eq("id", id).select("id").single())
   })
+
+export type ImportedProduct = {
+  name: string
+  description: string
+  price_text: string
+  audience: string
+  product_url: string
+  checkout_url: string
+  availability: string
+}
+
+/** Adds many products at once. The first ones fill the free active slots; the rest start switched off. */
+export function useImportProducts() {
+  const { account } = useAccount()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ items, room }: { items: ImportedProduct[]; room: number }) => {
+      const rows = items.map((p, i) => ({
+        account_id: account.id,
+        name: p.name.trim(),
+        description: p.description.trim() || null,
+        price_text: p.price_text.trim() || null,
+        audience: p.audience.trim() || null,
+        product_url: p.product_url.trim() || null,
+        checkout_url: p.checkout_url.trim() || null,
+        availability: p.availability,
+        active: i < room,
+      }))
+      unwrap(await supabase.from("products").insert(rows).select("id"))
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: accountKey(account.id, "products") }),
+  })
+}

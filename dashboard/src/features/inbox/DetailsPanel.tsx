@@ -5,6 +5,7 @@ import { CONTACT_LABELS, currentLead, parseLead } from "@/lib/lead"
 import { Button } from "@/components/ui/button"
 import { ContactAvatar } from "./ContactAvatar"
 import { useLabelLead } from "./useThreadActions"
+import { useProducts } from "@/features/agent/useProducts"
 import { channelLabel, followUpLabel, statusLabel } from "./labels"
 import type { ThreadDetail } from "./useThread"
 
@@ -35,8 +36,10 @@ const ROUTE_LABELS: Record<string, string> = { talk_to_team: "Talk to your team"
 
 function ScoreSection({ thread }: { thread: ThreadDetail }) {
   const label = useLabelLead()
+  const products = useProducts()
   const score = thread.thread_scores
   if (!score) return null
+  const asked = (score.product_ids ?? []).flatMap((id) => products.data?.find((p) => p.id === id) ?? [])
   const tier = score.tier === "hot" || score.tier === "warm" || score.tier === "cold" ? score.tier : undefined
   const pick = (next: "good" | "waste") => label.mutate({ threadId: thread.id, label: score.owner_label === next ? null : next })
   return (
@@ -48,14 +51,22 @@ function ScoreSection({ thread }: { thread: ThreadDetail }) {
           <span className="tabular-nums text-muted">Fit {score.fit} · Interest {score.intent}</span>
         </div>
         {score.reason && <p>{score.reason}</p>}
+        {asked.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-muted">Asked about:</span>
+            {asked.map((p) => (
+              <span key={p.id} className="rounded-full border px-2 py-0.5 text-[12px]">{p.name}</span>
+            ))}
+          </div>
+        )}
         {score.route && <p className="text-muted">Suggested: {ROUTE_LABELS[score.route] ?? score.route}</p>}
         {score.positives.length > 0 && <p className="text-muted">Good signs: {score.positives.join(", ")}</p>}
         {score.negatives.length > 0 && <p className="text-muted">Warning signs: {score.negatives.join(", ")}</p>}
         <div className="flex gap-2 pt-1" role="group" aria-label="Was this a good lead?">
-          <Button type="button" size="sm" variant={score.owner_label === "good" ? "solid" : "outline"} aria-pressed={score.owner_label === "good"} disabled={label.isPending} onClick={() => pick("good")}>
+          <Button type="button" size="sm" variant={score.owner_label === "good" ? "default" : "outline"} aria-pressed={score.owner_label === "good"} disabled={label.isPending} onClick={() => pick("good")}>
             Good lead
           </Button>
-          <Button type="button" size="sm" variant={score.owner_label === "waste" ? "solid" : "outline"} aria-pressed={score.owner_label === "waste"} disabled={label.isPending} onClick={() => pick("waste")}>
+          <Button type="button" size="sm" variant={score.owner_label === "waste" ? "default" : "outline"} aria-pressed={score.owner_label === "waste"} disabled={label.isPending} onClick={() => pick("waste")}>
             Waste of time
           </Button>
         </div>

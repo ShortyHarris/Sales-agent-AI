@@ -4,11 +4,12 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 
 | Workflow | ID | Purpose |
 |---|---|---|
-| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config. Patch Colors picks readable text for the brand color (all or nothing) |
-| Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price |
+| Widget Script | EFk50F9Ovg3JH0ok | GET /webhook/widget: serves the embeddable widget JS with account config. Patch nodes add page detection, readable colours and product cards (each all or nothing) |
+| Inbound Chat | zP6b8Oqd2tP9h5zu | POST /webhook/inbound-chat: KB-grounded agent reply, compliance checks, escalation. Also reads the business lead types and asks qualifying questions one at a time, never gating price. Has the `product_links` tool; `[[CARD: name]]` tags in the reply become `cards` in the response (Get Card Products, Attach Cards) |
 | Page Nudge | Ql0ujQoPfg03KEOi | POST /webhook/page-nudge: page-specific teaser bubble + chips (cached per page) |
 | Save Contact (agent tool) | poa7bdZ1S4Iba4uU | Validates and saves visitor contact via save_lead |
-| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price and checkout links |
+| Product Links (agent tool) | KvkWa6LcX54YqB5B | Active products with price, audience, availability and FAQs. Gives the agent no raw links: it tags a product with `[[CARD: name]]` and the widget shows the card with its buttons |
+| Product Import | caCVkROJAAvq4Wrs | POST /webhook/product-import: dashboard Import products. Checks the caller is a member, reads the chosen learned pages (`kb_chunks`), asks Gemini for the products on them and returns them for review. Saves nothing itself; logs spend |
 | Escalate to Human (agent tool) | VLG1QiOrZvhKENDn | Marks thread escalated, creates pending approval |
 | KB Search (agent tool) | 5a4nuvGGBVaNvypP | Embeds question, returns closest passages for one account (hybrid: meaning + keywords, `match_kb_chunks`) |
 | KB Ingest | xWC7Zq94LMm3nDOE | POST /webhook/kb-ingest: called by the `kb_enqueue_document` database trigger. Checks the `x-kb-secret` header against Vault, runs the worker, and on error marks the item `failed` with a plain-language reason |
@@ -17,11 +18,15 @@ Exports of the workflows on `agent.shortyharris.com`. One JSON file per workflow
 | KB Preview | DBUiy3qYwGDJn9X0 | POST /webhook/kb-preview: dashboard Try it. Checks the caller's Supabase token is a member of the account, then calls KB Answer |
 | KB Exam | MFm1EfuAvPMzyhc3 | POST /webhook/kb-exam: runs every saved exam question through KB Answer, grades against the must-mention words, saves results |
 | KB Refresh | yOv4jnzYjPPS2NqB | Daily 03:17 UTC: `kb_queue_refresh()` re-queues weekly web pages and websites last read 7+ days ago |
-| Lead Scoring | ONkx7sCvNGJA15Ez | Every 2 minutes: finds chats quiet for 90 seconds with new visitor messages (`threads_to_score`), scores fit and interest with Gemini against the business lead rules (`lead_scoring_context`), saves tier, reason and alerts (`save_thread_score`) and logs spend. Skips accounts over their monthly cap. Tier: hot needs fit and interest 70+, warm needs fit 40+ and interest 35+ |
+| KB Conflict Check | NyGr7mRjAFSUzvO9 | Every 10 minutes: takes up to 3 learned sources not yet checked (`docs_to_conflict_check`), finds the closest passages in the account's other sources (`kb_conflict_context`), asks Gemini whether they give different answers (prices, fees, limits, policies) and files each as a suggestion with source `conflict` (`save_kb_conflicts`). A source learned again is checked again and its old disagreements are closed. Topics the owner already settled are not flagged again |
+| Lead Scoring | ONkx7sCvNGJA15Ez | Every 2 minutes: finds chats quiet for 90 seconds with new visitor messages (`threads_to_score`), scores fit and interest with Gemini against the business lead rules (`lead_scoring_context`), saves tier, reason and alerts (`save_thread_score`) and logs spend. Skips accounts over their monthly cap. Tier: hot needs fit and interest 70+, warm needs fit 40+ and interest 35+. Also picks the products the visitor asked about (`save_thread_products`), shown in the Inbox |
 
 Retired: `KB Index Document` (MFxRM5Gin5Rb3Tw5) is archived in n8n; the KB Ingest pair replaces it.
 
 ## Knowledge pipeline
+
+When sources disagree, `match_kb_chunks` labels each passage as written by the business or from a website page and ranks the business's own words higher, so the agent uses the owner's answer until the owner resolves the suggestion.
+
 
 1. The dashboard inserts or updates a `documents` row with status `pending`.
 2. The `kb_enqueue_document` trigger posts `{ document_id }` to `/webhook/kb-ingest` with the Vault secret `kb_ingest_secret` in `x-kb-secret`.
