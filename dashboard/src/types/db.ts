@@ -435,6 +435,7 @@ export type Database = {
           scored_at: string
           owner_label: string | null
           owner_label_at: string | null
+          product_ids: string[]
         }
         Insert: {
           thread_id: string
@@ -452,6 +453,7 @@ export type Database = {
           scored_at?: string
           owner_label?: string | null
           owner_label_at?: string | null
+          product_ids?: string[]
         }
         Update: {
           thread_id?: string
@@ -469,6 +471,7 @@ export type Database = {
           scored_at?: string
           owner_label?: string | null
           owner_label_at?: string | null
+          product_ids?: string[]
         }
         Relationships: [
           {
