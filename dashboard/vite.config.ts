@@ -5,6 +5,9 @@ import { defineConfig, loadEnv, type Plugin } from "vite"
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
+/** The public address of the site. VITE_SITE_URL overrides it. */
+const SITE_URL = "https://nellforsales.vercel.app"
+
 /** Pages search engines should list. */
 const PUBLIC_PATHS = ["/", "/signup"]
 
@@ -36,7 +39,7 @@ function seo(siteUrl: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const siteUrl = (loadEnv(mode, root).VITE_SITE_URL ?? "").replace(/\/+$/, "")
+  const siteUrl = (loadEnv(mode, root).VITE_SITE_URL || SITE_URL).replace(/\/+$/, "")
   return {
     plugins: [react(), seo(siteUrl)],
     resolve: { alias: { "@": path.resolve(root, "./src") } },

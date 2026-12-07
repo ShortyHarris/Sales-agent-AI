@@ -9,7 +9,7 @@ The client dashboard: overview, inbox, agent setup and settings. React 18, TypeS
 3. Copy `.env.example` to `.env` and fill in:
    - `VITE_SUPABASE_URL`: `https://utwxoyuqlsjaocuakyme.supabase.co`
    - `VITE_SUPABASE_ANON_KEY`: the anon or publishable key (Supabase, Project Settings, API keys). Never use the service role key.
-   - `VITE_SITE_URL`: the public address of the site. Set it in the hosting build settings too; without it link previews have no image and no sitemap is written.
+   - `VITE_SITE_URL`: optional. The public address of the site defaults to the one in `vite.config.ts`.
 4. `npm run dev`, then open the printed address.
 
 `npm run build` type-checks and builds into `dist/`. `npm run preview` serves that build.
