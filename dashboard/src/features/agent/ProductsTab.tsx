@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react"
+import { Plus, Upload } from "lucide-react"
 import { useState } from "react"
 import { Note } from "@/components/FormBits"
 import { FormRow } from "@/components/FormLayout"
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Dialog } from "@/components/ui/dialog"
 import type { Tables } from "@/types/db"
+import { ImportProducts } from "./ImportProducts"
 import { ProductForm } from "./ProductForm"
 import { ProductRow } from "./ProductRow"
 import { useDocs } from "./knowledge/hooks"
@@ -19,6 +20,7 @@ export function ProductsTab() {
   // The target outlives `open`, so the form stays put while the dialog animates out.
   const [editing, setEditing] = useState<Tables<"products"> | "new">("new")
   const [open, setOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
   const edit = (target: Tables<"products"> | "new") => {
     setEditing(target)
     setOpen(true)
@@ -26,10 +28,16 @@ export function ProductsTab() {
   const activeCount = query.data?.filter((p) => p.active).length ?? 0
   const room = activeCount < MAX_ACTIVE_PRODUCTS
   const add = (
-    <Button size="sm" disabled={!query.data} onClick={() => edit("new")}>
-      <Plus />
-      Add product
-    </Button>
+    <div className="flex gap-2">
+      <Button size="sm" variant="outline" disabled={!query.data} onClick={() => setImporting(true)}>
+        <Upload />
+        Import
+      </Button>
+      <Button size="sm" disabled={!query.data} onClick={() => edit("new")}>
+        <Plus />
+        Add product
+      </Button>
+    </div>
   )
   return (
     <div className="max-w-[960px]">
@@ -58,6 +66,9 @@ export function ProductsTab() {
           canActivate={room || (editing !== "new" && editing.active)}
           onDone={() => setOpen(false)}
         />
+      </Dialog>
+      <Dialog title="Import products" description="Find products on your website, or upload a CSV file. You review them before anything is added." open={importing} onOpenChange={setImporting}>
+        {importing && <ImportProducts room={Math.max(0, MAX_ACTIVE_PRODUCTS - activeCount)} onDone={() => setImporting(false)} />}
       </Dialog>
     </div>
   )
