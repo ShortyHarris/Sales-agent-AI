@@ -2,16 +2,15 @@ import { Link } from "react-router-dom"
 import { ScoreChip } from "@/components/ScoreChip"
 import { Badge } from "@/components/ui/badge"
 import { formatShortTime } from "@/lib/format"
-import { currentLead, parseLead } from "@/lib/lead"
+import { currentLead, leadScore, parseLead } from "@/lib/lead"
 import { cn } from "@/lib/utils"
 import { ChannelTag } from "./ChannelTag"
-import { statusLabel } from "./labels"
+import { statusLabel, statusTone } from "./labels"
 import type { ThreadListItem } from "./useThreads"
 
 export function ThreadRow({ thread, selected }: { thread: ThreadListItem; selected: boolean }) {
   const lead = currentLead(thread.approvals)
-  const scored = thread.thread_scores?.tier
-  const score = (scored === "hot" || scored === "warm" || scored === "cold" ? scored : undefined) ?? (lead ? parseLead(lead.payload).score : undefined)
+  const score = leadScore(thread.thread_scores?.tier, lead ? parseLead(lead.payload).score : undefined)
   const flagged = thread.status === "escalated" || thread.status === "closed"
   const last = thread.messages[0]
   return (
@@ -19,7 +18,7 @@ export function ThreadRow({ thread, selected }: { thread: ThreadListItem; select
       <Link
         to={`/inbox/${thread.id}`}
         aria-current={selected ? "page" : undefined}
-        className={cn("block rounded-lg px-2.5 py-2.5 -outline-offset-2 active:bg-surface", selected ? "bg-surface" : "hover:bg-panel")}
+        className={cn("block rounded-lg px-2.5 py-2.5 transition-colors duration-150 -outline-offset-2 active:bg-surface", selected ? "bg-surface" : "hover:bg-panel")}
       >
         <div className="min-w-0">
           <div className="flex items-baseline gap-2">
@@ -35,7 +34,7 @@ export function ThreadRow({ thread, selected }: { thread: ThreadListItem; select
           {(score || flagged) && (
             <div className="mt-1.5 flex gap-1.5">
               <ScoreChip score={score} />
-              {flagged && <Badge variant="outline" className={cn("border-line", thread.status === "escalated" && "text-warning")}>{statusLabel(thread.status)}</Badge>}
+              {flagged && <Badge variant={statusTone(thread.status)}>{statusLabel(thread.status)}</Badge>}
             </div>
           )}
         </div>

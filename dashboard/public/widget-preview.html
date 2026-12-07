@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Widget test page</title>
     <style>
-      body { margin: 0; padding: 24px; font: 14px/1.5 Inter, system-ui, sans-serif; color: #9aa1ad; background: #0b0c0f; color-scheme: dark; }
+      body { margin: 0; padding: 24px; font: 14px/1.5 Inter, system-ui, sans-serif; color: #525a69; background: #f5f6f8; color-scheme: light; }
     </style>
   </head>
   <body>
@@ -24,9 +24,9 @@
         s.onload = function () {
           if (window.SalesAgent) {
             window.SalesAgent.show();
-            status.textContent = "This is a blank test page. Your widget is in the bottom corner.";
+            status.textContent = "Press the button in the bottom corner to start chatting.";
           } else {
-            status.textContent = "The script loaded but the widget did not start. Check the account is active.";
+            status.textContent = "The script loaded but the widget did not start. Check your agent is not paused.";
           }
         };
         s.onerror = function () {

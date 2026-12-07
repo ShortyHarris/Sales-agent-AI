@@ -1,5 +1,5 @@
 export const GOALS = [
-  { value: "checkout", label: "Checkout", description: "Send buyers to pay online." },
+  { value: "checkout", label: "Buy online", description: "Send buyers to pay online." },
   { value: "book_call", label: "Book a call", description: "Get a meeting on the calendar." },
   { value: "signup", label: "Sign up", description: "Get visitors to create an account." },
   { value: "callback", label: "Request a callback", description: "Collect details so you can call." },

@@ -28,7 +28,7 @@ export function useSpend(months: number) {
       return Array.from({ length: months }, (_, i) => {
         const start = utcMonthStart(months - 1 - i)
         return {
-          month: start.toLocaleDateString(undefined, { month: "short", year: "2-digit", timeZone: "UTC" }),
+          month: start.toLocaleDateString(undefined, { month: "short", timeZone: "UTC" }),
           total: totals.get(start.toISOString().slice(0, 7)) ?? 0,
         }
       })

@@ -288,7 +288,7 @@ export function computeReadiness(docs: Doc[], products: Product[], gaps: Gap[], 
   const roots = docs.filter((d) => !d.parent_id)
 
   const scopes: Scope[] = [null, ...active.map((p) => p.id)]
-  const checklist = scopes.map((s) => scopeCoverage(docs, s)).reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total }), { done: 0, total: 0 })
+  const checklist = scopes.map((s) => scopeCoverage(docs, s, active.find((p) => p.id === s))).reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total }), { done: 0, total: 0 })
   const checklistRatio = checklist.total ? checklist.done / checklist.total : 0
 
   const failed = roots.filter((d) => d.status === "failed").length
@@ -301,7 +301,8 @@ export function computeReadiness(docs: Doc[], products: Product[], gaps: Gap[], 
   const examScore = graded.length ? graded.filter((q) => q.last_result === "pass").length / graded.length : null
   const examRatio = examScore ?? 0.5
 
-  const score = Math.round(50 * checklistRatio + 20 * health + 15 * suggestionRatio + 15 * examRatio)
+  // With no sources at all there is nothing to be healthy or answered, so only the checklist counts.
+  const score = Math.round(50 * checklistRatio + (roots.length ? 20 * health + 15 * suggestionRatio + 15 * examRatio : 0))
   return { score, level: levelOf(score), checklist, health, suggestionsOpen, examScore, next: nextBestStep(docs, active, gaps, exam, failed) }
 }
 
@@ -311,7 +312,7 @@ function nextBestStep(docs: Doc[], active: Product[], gaps: Gap[], exam: ExamQue
   const attention = docs.filter((d) => !d.parent_id && needsAttention(d)).length
   if (failed || attention) return { action: "review", label: `Fix ${failed || attention} source${(failed || attention) > 1 ? "s" : ""} that need${(failed || attention) > 1 ? "" : "s"} attention` }
   if (!docs.some((d) => isWebsite(d) && !d.parent_id)) return { action: "website", label: "Import your website" }
-  const missing = (scope: Scope, key: TopicKey) => topicState(docs, scope, key) === "none"
+  const missing = (scope: Scope, key: TopicKey) => topicState(docs, scope, key, active.find((p) => p.id === scope)) === "none"
   const first = active[0]
   if (first && missing(first.id, "pricing")) return { action: "topic", topic: "pricing", productId: first.id, label: `Add pricing for ${first.name}` }
   for (const key of ["policies", "contact_hours", "customer_stories", "competitors"]) {

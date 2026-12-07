@@ -7,30 +7,35 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Geist Variable"', "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
-        // Public home page: serif display over Inter, as in the editorial redesign.
-        serif: ["Fraunces", "Georgia", '"Times New Roman"', "serif"],
+        sans: ["Inter", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
+        display: ["Poppins", "Inter", "system-ui", "sans-serif"],
+        // Public home page: Poppins headings over Inter.
+        heading: ["Poppins", "Inter", "system-ui", "sans-serif"],
         inter: ["Inter", "system-ui", "-apple-system", '"Segoe UI"', "sans-serif"],
       },
       colors: {
-        canvas: "#0b0c0f",
-        panel: "#121419",
-        surface: "#1c1f26",
-        line: "#2a2e37",
-        ink: "#eceef2",
-        muted: "#9aa1ad",
-        danger: "#f97066",
-        warning: "#fdb022",
+        // Dashboard surfaces, in the same family as the public page.
+        canvas: "#f9fafb",
+        panel: "#ffffff",
+        surface: "#f5f6f8",
+        line: "#e5e7eb",
+        ink: "#1f1f1f",
+        muted: "#525a69",
+        "ink-soft": "#383f4d",
+        danger: "#b42318",
+        warning: "#935300",
         accent: { DEFAULT: "var(--accent)", fg: "var(--accent-fg)" },
-        // Public home page palette (light, one purple for calls to action).
-        brand: { DEFAULT: "#7412ef", deep: "#5b0fc2" },
-        "ink-strong": "#111111",
-        "ink-muted": "#4a4a4a",
-        hairline: "#d9d9d9",
-        night: "#0e0b09",
+        // Public home page palette, after Coursera's: one blue, deep navy, cool greys.
+        brand: { DEFAULT: "#0056d2", deep: "#00419e", soft: "#a8caff" },
+        "ink-strong": "#1f1f1f",
+        "ink-muted": "#525a69",
+        hairline: "#e5e7eb",
+        night: "#001233",
+        navy: "#00255d",
+        sky: "#e3eeff",
+        mist: "#f2f5fa",
       },
-      borderColor: { DEFAULT: "#2a2e37" },
+      borderColor: { DEFAULT: "#e5e7eb" },
       transitionTimingFunction: {
         DEFAULT: "cubic-bezier(0.23, 1, 0.32, 1)",
         out: "cubic-bezier(0.23, 1, 0.32, 1)",

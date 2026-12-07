@@ -8,9 +8,9 @@ import { AccountProvider } from "@/features/auth/AccountProvider"
 import { AuthProvider, useSession } from "@/features/auth/AuthProvider"
 import { RequireAuth } from "@/features/auth/guards"
 import { LoginPage } from "@/features/auth/LoginPage"
-import { OnboardingPage } from "@/features/auth/OnboardingPage"
 import { SignupPage } from "@/features/auth/SignupPage"
 import { InboxPage } from "@/features/inbox/InboxPage"
+import { OnboardingPage } from "@/features/onboarding/OnboardingPage"
 
 const OverviewPage = lazy(() => import("@/features/overview/OverviewPage").then((m) => ({ default: m.OverviewPage })))
 const AgentPage = lazy(() => import("@/features/agent/AgentPage").then((m) => ({ default: m.AgentPage })))

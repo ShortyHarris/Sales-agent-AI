@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { channelLabel, statusLabel } from "./labels"
 
-const DOT: Record<string, string> = { open: "bg-emerald-400", escalated: "bg-warning" }
+const DOT: Record<string, string> = { open: "bg-emerald-600", escalated: "bg-warning" }
 
 export function StatusLine({ status, channel }: { status: string; channel: string }) {
   return (

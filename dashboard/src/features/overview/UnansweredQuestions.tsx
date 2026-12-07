@@ -10,7 +10,7 @@ export function UnansweredQuestions() {
   return (
     <Card className="flex flex-col">
       <CardHeader
-        title="Questions the agent could not answer"
+        title="Unanswered questions"
         action={
           <Button asChild size="sm" variant="ghost">
             <Link to="/agent/knowledge?view=suggestions">View all</Link>
@@ -36,9 +36,9 @@ export function UnansweredQuestions() {
           <ul className="divide-y">
             {gaps.map((gap) => (
               <li key={gap.id}>
-                <Link to="/agent/knowledge?view=suggestions" className="flex items-baseline gap-3 px-4 py-3 -outline-offset-2 hover:bg-surface active:bg-surface">
-                  <span className="line-clamp-2 min-w-0 flex-1 break-words">{gap.question}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{gap.times_asked > 1 ? `Asked ${gap.times_asked}×` : formatShortTime(gap.last_asked_at)}</span>
+                <Link to="/agent/knowledge?view=suggestions" className="block px-4 py-3 -outline-offset-2 transition-colors duration-150 hover:bg-surface active:bg-surface">
+                  <span className="line-clamp-2 break-words">{gap.question}</span>
+                  <span className="mt-0.5 block text-xs tabular-nums text-muted">{gap.times_asked > 1 ? `Asked ${gap.times_asked}×` : formatShortTime(gap.last_asked_at)}</span>
                 </Link>
               </li>
             ))}

@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --accent: #eceef2;
-  --accent-fg: #111318;
-  --accent-mark: #eceef2;
-  color-scheme: dark;
+  --accent: #0056d2;
+  --accent-fg: #ffffff;
+  --accent-mark: #0056d2;
+  color-scheme: light;
 }
 
 @layer base {
@@ -19,6 +19,7 @@
   h2,
   h3 {
     @apply font-display;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -27,7 +28,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(236 238 242 / 0.5);
+    outline: 2px solid #0056d2;
     outline-offset: 2px;
   }
 
@@ -41,7 +42,32 @@
   }
 
   ::selection {
-    background: rgb(236 238 242 / 0.2);
+    background: rgb(0 86 210 / 0.18);
+  }
+}
+
+/* The dashboard's type scale: 12 caption, 13 secondary, 14 body, then the titles below.
+   Weights: 400 body, 500 navigation, labels and buttons, 600 section titles. */
+@layer components {
+  .type-page {
+    @apply font-display text-[22px] font-medium leading-7;
+    letter-spacing: -0.03em;
+  }
+  .type-heading {
+    @apply font-display text-lg font-medium leading-6;
+    letter-spacing: -0.025em;
+  }
+  .type-title {
+    @apply font-sans text-[15px] font-semibold leading-5;
+    letter-spacing: -0.011em;
+  }
+  .type-subtitle {
+    @apply font-sans text-sm font-semibold leading-5;
+    letter-spacing: -0.006em;
+  }
+  .type-stat {
+    @apply font-display text-[28px] font-medium tabular-nums leading-9;
+    letter-spacing: -0.03em;
   }
 }
 

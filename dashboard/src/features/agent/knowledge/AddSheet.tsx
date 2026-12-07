@@ -1,4 +1,5 @@
-import { FileUp, Globe, ListChecks, MessageSquareQuote, Table2, Type, X, type LucideIcon } from "lucide-react"
+import { DEFAULT_EXCLUDES } from "./crawl"
+import { FileUp, Globe, ListChecks, MessageSquareQuote, Table2, Type, X, type LucideIcon } from "@/components/icons"
 import Papa from "papaparse"
 import { useMemo, useRef, useState, type DragEvent } from "react"
 import { Field, FormError, Note } from "@/components/FormBits"
@@ -58,7 +59,7 @@ export function AddSheet({ open, onOpenChange, request, products, onCrawlStarted
     <Dialog title="Add knowledge" open={open} onOpenChange={onOpenChange} side="right" className="w-full sm:w-[600px]">
       <div className="flex min-h-full flex-col gap-5 p-5 pt-10">
         <header>
-          <h2 className="font-display text-lg font-semibold">Add knowledge</h2>
+          <h2 className="type-heading">Add knowledge</h2>
           <p className="text-muted">Pick a way to teach your agent. It learns within about a minute.</p>
         </header>
 
@@ -69,9 +70,11 @@ export function AddSheet({ open, onOpenChange, request, products, onCrawlStarted
               type="button"
               role="radio"
               aria-checked={tab === id}
+              // Opens with the focus on the chosen way, not on whichever comes first.
+              autoFocus={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                "flex min-h-[72px] flex-col items-start gap-1 rounded-xl border p-3 text-left transition-[background-color,border-color] duration-150 hover:bg-surface",
+                "flex min-h-[72px] flex-col items-start gap-1 rounded-xl border p-3 text-left transition-[transform,background-color,border-color] duration-150 ease-out hover:bg-surface motion-safe:active:scale-[0.98]",
                 tab === id && "border-ink bg-surface",
               )}
             >
@@ -167,6 +170,8 @@ function UploadTab({ productId, products, onDone, request }: TabProps) {
           for (const q of valid) {
             try {
               await uploadKnowledgeFile(account.id, { file: q.file, productId: q.productId })
+              // Drop it from the list, so trying again does not upload it twice.
+              setQueue((list) => list.filter((x) => x !== q))
             } catch (err) {
               failures.push(`${q.file.name}: ${err instanceof Error ? err.message : "failed"}`)
             }
@@ -242,7 +247,6 @@ const toQueued = (file: File, productId: string | null, i: number): Queued => ({
 
 /* ---------- website ---------- */
 
-const DEFAULT_EXCLUDES = ["/blog*", "/news*", "/admin*", "/login*", "/cart*", "/account*"]
 const pathTag = (raw: string) => (raw.startsWith("/") ? raw : `/${raw}`)
 
 function WebsiteTab({ productId, onDone, onCrawlStarted }: TabProps & { onCrawlStarted: (id: string) => void }) {
@@ -302,7 +306,7 @@ function WebsiteTab({ productId, onDone, onCrawlStarted }: TabProps & { onCrawlS
             role="radio"
             aria-checked={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={cn("min-h-8 rounded-md px-3 text-[13px] transition-colors duration-150", mode === m.id ? "bg-surface text-ink" : "text-muted hover:text-ink")}
+            className={cn("min-h-8 rounded-md px-3 text-[13px] transition-[transform,background-color,color,border-color] duration-150 ease-out motion-safe:active:scale-[0.97]", mode === m.id ? "bg-surface text-ink" : "text-muted hover:text-ink")}
           >
             {m.label}
           </button>
@@ -543,7 +547,7 @@ function CsvTab({ products, onDone }: TabProps) {
                   <td className="px-3 py-1.5 tabular-nums">{r.line}</td>
                   <td className="max-w-[16rem] truncate px-3 py-1.5">{r.question || "(empty)"}</td>
                   <td className="px-3 py-1.5">{r.productId ? (products.find((p) => p.id === r.productId)?.name ?? "") : "Whole business"}</td>
-                  <td className={cn("px-3 py-1.5", r.error ? "text-danger" : "text-emerald-400")}>{r.error ?? "OK"}</td>
+                  <td className={cn("px-3 py-1.5", r.error ? "text-danger" : "text-emerald-700")}>{r.error ?? "OK"}</td>
                 </tr>
               ))}
             </tbody>

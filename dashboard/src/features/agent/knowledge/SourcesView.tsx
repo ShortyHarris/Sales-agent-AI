@@ -1,5 +1,5 @@
-import { AlertTriangle, ChevronRight, MoreHorizontal } from "lucide-react"
-import { useMemo, useState } from "react"
+import { AlertTriangle, ChevronRight, MoreHorizontal } from "@/components/icons"
+import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Field, FormError } from "@/components/FormBits"
@@ -7,7 +7,7 @@ import { EmptyState, QueryView } from "@/components/states"
 import { useToast } from "@/components/Toast"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Dialog } from "@/components/ui/dialog"
+import { Dialog, dialogFooter } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input, Textarea } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
@@ -82,6 +82,9 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
       sort === "name" ? a.title.localeCompare(b.title) : sort === "facts" ? b.chunk_count - a.chunk_count : b.created_at.localeCompare(a.created_at),
     )
   }
+
+  // Rows hidden by a filter must not stay ticked, or a bulk delete would take them too.
+  useEffect(() => setSelected(new Set()), [search, type, status, scope])
 
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
 
@@ -167,14 +170,18 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
                               <td className={cn("px-2 py-2", child && "pl-8")}>
                                 <div className="flex items-center gap-2">
                                   {!child && kids.length > 0 ? (
-                                    <button type="button" aria-expanded={expanded} aria-label={`${expanded ? "Hide" : "Show"} ${kids.length} pages`} className="rounded p-1 text-muted hover:text-ink" onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(d.id)) n.delete(d.id); else n.add(d.id); return n })}>
+                                    <button type="button" aria-expanded={expanded} aria-label={`${expanded ? "Hide" : "Show"} ${kids.length} pages`} className="relative rounded p-1 text-muted after:absolute after:-inset-1.5 transition-[transform,background-color,color,border-color] duration-150 ease-out motion-safe:active:scale-[0.97] hover:text-ink" onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(d.id)) n.delete(d.id); else n.add(d.id); return n })}>
                                       <ChevronRight className={cn("size-4 transition-transform duration-150", expanded && "rotate-90")} />
                                     </button>
                                   ) : null}
                                   <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface text-muted"><Icon className="size-4" /></span>
                                   <div className="min-w-0">
                                     <button type="button" className="block max-w-[22rem] truncate text-left font-medium hover:underline" onClick={() => onPreview(doc)}>{doc.title}</button>
-                                    <p className="text-xs text-muted">{TYPE_LABEL[doc.source_type]}{!child && kids.length > 0 ? ` · ${kids.length} pages` : ""}</p>
+                                    <p className="text-xs text-muted">
+                                      {TYPE_LABEL[doc.source_type]}{!child && kids.length > 0 ? ` · ${kids.length} page${kids.length > 1 ? "s" : ""}` : ""}
+                                      {!child && kids.some((k) => k.status === "failed") && <span className="font-medium text-warning"> · {kids.filter((k) => k.status === "failed").length} failed</span>}
+                                    </p>
+                                    {doc.status === "failed" && doc.error && <p className="max-w-[22rem] text-xs text-danger">{doc.error}</p>}
                                   </div>
                                 </div>
                               </td>
@@ -212,7 +219,7 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
         }}
       </QueryView>
 
-      <MoveDialog docs={moving} products={products} onClose={() => { setMoving(null); setSelected(new Set()) }} />
+      <MoveDialog docs={moving} products={products} onClose={() => setMoving(null)} onSaved={() => { setMoving(null); setSelected(new Set()) }} />
       <EditDialog doc={editing} onClose={() => setEditing(null)} />
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -227,9 +234,13 @@ export function SourcesView({ query, products, scope, onPreview, onReview, onAdd
   )
 }
 
-function MoveDialog({ docs, products, onClose }: { docs: Doc[] | null; products: Product[]; onClose: () => void }) {
+function MoveDialog({ docs, products, onClose, onSaved }: { docs: Doc[] | null; products: Product[]; onClose: () => void; onSaved: () => void }) {
   const move = useChangeProduct()
   const [value, setValue] = useState("none")
+  // Start from where the sources are now, so pressing Save cannot move them by surprise.
+  useEffect(() => {
+    if (docs) setValue(docs.every((d) => d.product_id === docs[0]?.product_id) ? (docs[0]?.product_id ?? "none") : "none")
+  }, [docs])
   const options = useMemo(() => [{ value: "none", label: "Whole business" }, ...products.filter((p) => p.active).map((p) => ({ value: p.id, label: p.name }))], [products])
   return (
     <Dialog title="Change product" description="Choose what these sources apply to." open={Boolean(docs)} onOpenChange={(o) => !o && onClose()}>
@@ -238,7 +249,7 @@ function MoveDialog({ docs, products, onClose }: { docs: Doc[] | null; products:
         <FormError error={move.error} />
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button disabled={move.isPending} onClick={() => docs && move.mutate({ ids: docs.map((d) => d.id), productId: value === "none" ? null : value }, { onSuccess: onClose })}>
+          <Button disabled={move.isPending} onClick={() => docs && move.mutate({ ids: docs.map((d) => d.id), productId: value === "none" ? null : value }, { onSuccess: onSaved })}>
             {move.isPending ? "Saving" : "Save"}
           </Button>
         </div>
@@ -278,7 +289,7 @@ function EditForm({ doc, onClose }: { doc: Doc; onClose: () => void }) {
       {isQa && <Field label="Other ways people ask this">{(id) => <TagInput id={id} value={questions} onChange={setQuestions} placeholder="Add another phrasing" normalize={(r) => r} invalidMessage="Enter a question" />}</Field>}
       {textual && <Field label={isQa ? "Answer" : "Text"}>{(id) => <Textarea id={id} rows={10} value={content} onChange={(e) => setContent(e.target.value)} />}</Field>}
       <FormError error={update.error} />
-      <div className="flex justify-end gap-2">
+      <div className={dialogFooter}>
         <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
         <Button type="submit" disabled={update.isPending || !title.trim()}>{update.isPending ? "Saving" : "Save"}</Button>
       </div>

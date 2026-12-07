@@ -1,60 +1,82 @@
-import { RotateCcw } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { Note } from "@/components/FormBits"
-import { FormRow } from "@/components/FormLayout"
+import { AlertTriangle, RotateCcw } from "@/components/icons"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+import { Card, CardHeader } from "@/components/ui/card"
 import { useAccount } from "@/features/auth/AccountProvider"
+import { useProducts } from "./useProducts"
 
-const PROMPTS = [
-  "Ask about a product and its price.",
-  "Share an email to create a lead.",
-  "Ask something it should not know to create a gap.",
-]
+type Widget = { reset?: () => void; open?: () => void }
 
 export function TestTab() {
   const { account } = useAccount()
+  const frame = useRef<HTMLIFrameElement>(null)
   const [run, setRun] = useState(0)
+  const product = useProducts().data?.find((p) => p.active)
   // The widget has no unload, so it runs in its own page: leaving this tab removes it cleanly.
   const src = `/widget-preview.html?key=${encodeURIComponent(account.widget_key)}`
+
+  // Reloading the frame would bring the same chat back, so ask the widget to forget it.
+  function newConversation() {
+    const widget = (frame.current?.contentWindow as (Window & { SalesAgent?: Widget }) | null | undefined)?.SalesAgent
+    if (!widget?.reset) return setRun(run + 1)
+    widget.reset()
+    widget.open?.()
+  }
+
+  const prompts = [
+    product ? `How much is ${product.name}?` : "What do you sell, and what does it cost?",
+    "Can someone contact me? My email is me@example.com",
+    "I would like to speak to a person.",
+    "Ask something it cannot know, to see how it handles that.",
+  ]
+
   return (
-    <div className="max-w-[960px] divide-y">
-      <FormRow
-        title="Try these"
-        hint="This is your real widget. Chat with it as a visitor would."
-        action={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/inbox">Open inbox</Link>
-          </Button>
-        }
-      >
-        <ol className="grid gap-2 sm:grid-cols-2">
-          {PROMPTS.map((prompt, i) => (
-            <li key={prompt} className="flex items-start gap-3 rounded-xl border bg-panel p-3">
-              <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold tabular-nums">
-                {i + 1}
-              </span>
-              {prompt}
-            </li>
-          ))}
-        </ol>
-        <Note>Test chats are real conversations. They show in your inbox, count in your numbers and use your monthly spend.</Note>
-        {account.paused && <Note>This account is paused, so the agent may not reply.</Note>}
-      </FormRow>
-      <FormRow
-        title="Live widget"
-        action={
-          <Button size="sm" variant="outline" onClick={() => setRun(run + 1)}>
-            <RotateCcw />
-            Reload
-          </Button>
-        }
-      >
+    <div className="grid items-start gap-5 xl:grid-cols-3">
+      <Card className="min-w-0 xl:col-span-2">
+        <CardHeader
+          title="Your agent, as visitors see it"
+          action={
+            !account.paused && (
+              <Button size="sm" variant="outline" onClick={newConversation}>
+                <RotateCcw />
+                New conversation
+              </Button>
+            )
+          }
+        />
+        {account.paused ? (
+          <p role="status" className="flex items-center justify-center gap-2 px-6 py-16 text-center">
+            <AlertTriangle aria-hidden className="size-5 shrink-0 text-warning" />
+            Your agent is paused, so the chat does not appear anywhere.
+          </p>
+        ) : (
+          <iframe ref={frame} key={run} title="Live widget test" src={src} className="block h-[min(680px,calc(100dvh-12rem))] min-h-[480px] w-full" allow="clipboard-write" />
+        )}
+      </Card>
+      <div className="min-w-0 space-y-5">
         <Card>
-          <iframe key={run} title="Live widget test" src={src} className="block h-[680px] w-full" allow="clipboard-write" />
+          <CardHeader title="Things to try" />
+          <ul className="divide-y">
+            {prompts.map((prompt) => (
+              <li key={prompt} className="px-4 py-3">
+                {prompt}
+              </li>
+            ))}
+          </ul>
         </Card>
-      </FormRow>
+        <Card className="space-y-3 p-4 text-[13px]">
+          <p className="text-muted">These are real conversations. They appear in your inbox, count in your numbers and use your monthly spend.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to="/inbox">Open inbox</Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/agent/knowledge?try=1">Practise privately instead</Link>
+            </Button>
+          </div>
+        </Card>
+      </div>
     </div>
   )
 }

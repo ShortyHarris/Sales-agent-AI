@@ -1,4 +1,5 @@
-import { Plus, X } from "lucide-react"
+import { dialogFooter } from "@/components/ui/dialog"
+import { Plus, X } from "@/components/icons"
 import { useState, type FormEvent } from "react"
 import { Field, FormError } from "@/components/FormBits"
 import { Button } from "@/components/ui/button"
@@ -151,7 +152,7 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
         {!active && !canActivate && <span className="text-xs text-muted">Limit of {MAX_ACTIVE_PRODUCTS} reached</span>}
       </label>
       <FormError error={invalid ?? save.error} />
-      <div className="flex justify-end gap-2">
+      <div className={dialogFooter}>
         <Button variant="outline" onClick={onDone}>
           Cancel
         </Button>

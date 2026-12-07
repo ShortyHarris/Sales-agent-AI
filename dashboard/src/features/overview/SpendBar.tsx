@@ -1,17 +1,25 @@
+import { Link } from "react-router-dom"
 import { QueryView } from "@/components/states"
-import { Card, CardHeader } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { useSpend } from "@/features/settings/useSpend"
 import { formatUsd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-export function SpendBar() {
+export function SpendBar({ details = true }: { details?: boolean }) {
   const { account } = useAccount()
   const query = useSpend(1)
   const cap = Number(account.monthly_spend_cap_usd)
   return (
-    <Card>
-      <CardHeader title="Spend this month" />
+    <Card className="p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="type-title">Spend this month</h2>
+        {details && (
+          <Link to="/settings/usage" className="rounded text-[13px] font-medium text-brand underline-offset-4 hover:underline">
+            Details
+          </Link>
+        )}
+      </div>
       <QueryView query={query} rows={1}>
         {(months) => {
           const spent = months[0]?.total ?? 0
@@ -20,8 +28,8 @@ export function SpendBar() {
           // Round down so the label never reads 80% or 100% before the warning does.
           const percent = Math.floor(ratio * 100)
           return (
-            <div className="space-y-2 p-4">
-              <div className="flex justify-between gap-3 tabular-nums">
+            <div className="mt-3 space-y-2">
+              <div className="flex justify-between gap-3 text-[13px] tabular-nums">
                 <span className="font-medium">
                   {formatUsd(spent)} of {formatUsd(cap)}
                 </span>

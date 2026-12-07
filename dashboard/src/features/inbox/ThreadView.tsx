@@ -1,10 +1,11 @@
-import { ArrowLeft, PanelRight } from "lucide-react"
+import { ArrowLeft, PanelRight } from "@/components/icons"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { EmptyState, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { DetailsPanel } from "./DetailsPanel"
+import { FollowUpBar } from "./FollowUpBar"
 import { StatusLine } from "./StatusLine"
 import { ThreadActions } from "./ThreadActions"
 import { Transcript } from "./Transcript"
@@ -20,7 +21,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
   const query = useThread(threadId)
   const [detailsOpen, setDetailsOpen] = useState(false)
   return (
-    <div className="h-full min-w-0 flex-1 animate-in fade-in-0 duration-200">
+    <div className="h-full min-w-0 flex-1">
       <QueryView
         query={query}
         isEmpty={(t) => t === null}
@@ -37,7 +38,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
                     </Link>
                   </Button>
                   <div className="min-w-0 flex-1 md:pl-1">
-                    <h2 className="truncate font-semibold">{thread.contact_name || "Visitor"}</h2>
+                    <h2 className="type-title truncate">{thread.contact_name || "Visitor"}</h2>
                     <StatusLine status={thread.status} channel={thread.channel} />
                   </div>
                   <ThreadActions thread={thread} />
@@ -46,6 +47,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
                     <span className="hidden sm:inline">Details</span>
                   </Button>
                 </header>
+                <FollowUpBar thread={thread} />
                 <Transcript threadId={thread.id} />
               </section>
               <aside className="hidden w-[360px] shrink-0 overflow-y-auto border-l xl:block 2xl:w-[400px]">

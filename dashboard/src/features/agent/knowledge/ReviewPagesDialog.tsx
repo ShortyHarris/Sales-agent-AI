@@ -1,20 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
 import { FormError } from "@/components/FormBits"
 import { Button } from "@/components/ui/button"
-import { Dialog } from "@/components/ui/dialog"
+import { Dialog, dialogFooter } from "@/components/ui/dialog"
 import { useAccount } from "@/features/auth/AccountProvider"
-import { supabase } from "@/lib/supabase"
+import { approvePages, discoveredPages, lowValue } from "./crawl"
 import { useCreateDocuments, useInvalidateKnowledge } from "./hooks"
 import { isBusy, type Doc } from "./model"
 
-type Found = { url: string; title?: string }
-
-const LOW_VALUE: [RegExp, string][] = [
-  [/\/(blog|news|press|article|post)s?(\/|$)/i, "Blog or news pages rarely help close a sale"],
-  [/\/(privacy|terms|legal|cookie|imprint|gdpr)/i, "Legal boilerplate"],
-  [/\/(log-?in|sign-?in|sign-?up|register|forgot)(\/|$)/i, "Sign-in pages have nothing to learn"],
-]
-const lowValue = (url: string) => LOW_VALUE.find(([re]) => re.test(url))?.[1] ?? null
 const hostOf = (url: string | null) => {
   try { return new URL(url ?? "").hostname.replace(/^www\./, "") } catch { return "your site" }
 }
@@ -24,10 +16,7 @@ export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: s
   const parent = docs.find((d) => d.id === documentId) ?? null
   const create = useCreateDocuments()
   const refresh = useInvalidateKnowledge()
-  const found = useMemo<Found[]>(() => {
-    const d = (parent?.crawl_options as { discovered?: Found[] } | null)?.discovered
-    return Array.isArray(d) ? d : []
-  }, [parent?.crawl_options])
+  const found = useMemo(() => discoveredPages(parent), [parent])
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -52,23 +41,7 @@ export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: s
     setError(null)
     try {
       const chosen = found.filter((f) => picked.has(f.url))
-      // The parent leaves awaiting_review first, so the pages are allowed to start learning.
-      const { error: e } = await supabase
-        .from("documents")
-        .update({ status: "learning", crawl_options: { ...(parent.crawl_options as object), approved: chosen.length } })
-        .eq("account_id", account.id)
-        .eq("id", parent.id)
-      if (e) throw new Error(e.message)
-      await create.mutateAsync(
-        chosen.map((f) => ({
-          source_type: "url",
-          title: f.title || new URL(f.url).pathname || f.url,
-          source_url: f.url,
-          parent_id: parent.id,
-          product_id: parent.product_id,
-          linkable: parent.linkable,
-        })),
-      )
+      await approvePages(account.id, parent, chosen, create.mutateAsync)
       refresh()
     } catch (err) {
       setError(err)
@@ -106,7 +79,7 @@ export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: s
               {picked.size === found.length ? "Untick all" : "Tick all"}
             </button>
           </div>
-          <ul className="max-h-[50vh] divide-y overflow-y-auto rounded-xl border">
+          <ul className="divide-y rounded-xl border">
             {found.map((f) => {
               const hint = lowValue(f.url)
               return (
@@ -129,7 +102,7 @@ export function ReviewPagesDialog({ documentId, docs, onClose }: { documentId: s
             })}
           </ul>
           <FormError error={error} />
-          <div className="flex justify-end gap-2">
+          <div className={dialogFooter}>
             <Button variant="outline" onClick={onClose}>Later</Button>
             <Button disabled={busy || picked.size === 0} onClick={() => void confirm()}>
               {busy ? "Starting" : `Learn ${picked.size} page${picked.size === 1 ? "" : "s"}`}

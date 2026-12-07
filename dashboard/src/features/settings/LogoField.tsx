@@ -1,4 +1,4 @@
-import { ImageIcon, Upload } from "lucide-react"
+import { ImageIcon, Upload } from "@/components/icons"
 import { useRef } from "react"
 import { FormError } from "@/components/FormBits"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ export function LogoField() {
   const input = useRef<HTMLInputElement>(null)
   return (
     <div className="space-y-1.5">
-      <p className="text-[13px] font-medium">Logo</p>
+      <p className="text-sm font-medium">Logo</p>
       <div className="flex items-center gap-3">
         <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-surface text-muted">
           {account.widget_logo_url ? <img src={account.widget_logo_url} alt="Current logo" className="size-full object-cover" /> : <ImageIcon aria-hidden className="size-5" />}

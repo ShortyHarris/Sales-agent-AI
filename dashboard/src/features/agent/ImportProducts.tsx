@@ -1,3 +1,4 @@
+import { dialogFooter } from "@/components/ui/dialog"
 import Papa from "papaparse"
 import { useMemo, useState } from "react"
 import { Field, FormError, Note } from "@/components/FormBits"
@@ -114,12 +115,14 @@ export function ImportProducts({ room, onDone }: { room: number; onDone: () => v
           </ul>
           <Note>
             {room > 0
-              ? `The first ${Math.min(room, picked.length)} will be switched on. Any others are added switched off, so you can choose later.`
+              ? picked.length <= room
+                ? "They will be switched on."
+                : `The first ${room} will be switched on. The others are added switched off, so you can choose later.`
               : "You already have the most active products, so these are added switched off."}{" "}
             Check prices and links before you switch them on.
           </Note>
           <FormError error={save.error} />
-          <div className="flex justify-end gap-2">
+          <div className={dialogFooter}>
             <Button type="button" variant="outline" onClick={onDone}>
               Cancel
             </Button>

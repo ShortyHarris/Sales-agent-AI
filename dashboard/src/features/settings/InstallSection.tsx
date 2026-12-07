@@ -1,8 +1,12 @@
 import { CopySnippet } from "@/components/CopySnippet"
+import { Disclosure } from "@/components/Disclosure"
+import { Note } from "@/components/FormBits"
 import { FormRow } from "@/components/FormLayout"
+import { Mail } from "@/components/icons"
+import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAccount } from "@/features/auth/AccountProvider"
-import { widgetSnippet } from "@/lib/widget"
+import { installEmail, widgetSnippet } from "@/lib/widget"
 import { ConnectionCheck } from "./ConnectionCheck"
 
 const platforms = [
@@ -27,6 +31,13 @@ export function InstallSection() {
   return (
     <div className="max-w-[960px] divide-y">
       <FormRow title="Install" hint="Add the chat to your website.">
+        {account.paused && <Note>Your agent is paused, so the chat will not appear even when the code is in place.</Note>}
+        <Button asChild variant="outline">
+          <a href={installEmail(account.name, snippet)}>
+            <Mail />
+            Email it to my developer
+          </a>
+        </Button>
         <Tabs defaultValue="html">
           <TabsList>
             {platforms.map((p) => (
@@ -47,11 +58,17 @@ export function InstallSection() {
           ))}
         </Tabs>
       </FormRow>
-      <FormRow title="Check connection" hint="See whether chats are arriving.">
+      <FormRow title="Is it working?" hint="See whether chats are arriving.">
         <ConnectionCheck />
       </FormRow>
-      <FormRow title="Control where it shows" hint="Optional tweaks for developers.">
-        <ul className="list-disc space-y-2 pl-5">
+      <FormRow title="Chat not showing?">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Check your site has been published since you added the code.</li>
+          <li>Check the page is not hidden under Widget, then page rules.</li>
+          <li>Clear your site's cache, then reload the page.</li>
+        </ul>
+        <Disclosure label="Options for developers" className="text-sm">
+        <ul className="list-disc space-y-2 pl-5 pt-2">
           <li>
             Hide it on one page: add <code className={code}>{'<meta name="sa-widget" content="off">'}</code> to that page.
           </li>
@@ -63,6 +80,7 @@ export function InstallSection() {
             Delay the page bubble: add <code className={code}>data-delay="4"</code> to the script tag (seconds).
           </li>
         </ul>
+        </Disclosure>
       </FormRow>
     </div>
   )

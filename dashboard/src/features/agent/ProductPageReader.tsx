@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react"
+import { Sparkles } from "@/components/icons"
 import { useEffect, useState } from "react"
 import { Field } from "@/components/FormBits"
 import { Button } from "@/components/ui/button"
@@ -85,6 +85,7 @@ export function ProductPageReader({ url, onUrlChange, productId, current, onAppl
     setFound(null)
     if (!isHttpUrl(value)) return setError("Enter the full page link, starting with http:// or https://")
     const existing = docs.find((d) => !d.parent_id && sameUrl(d.source_url, value) && d.status !== "failed")
+    if (existing?.status === "awaiting_review") return setError("That site is waiting for you to choose its pages, under Knowledge. Do that first, or paste the link to one product page.")
     if (existing) {
       setDocId(existing.id)
       setPhase("learning")
@@ -109,13 +110,13 @@ export function ProductPageReader({ url, onUrlChange, productId, current, onAppl
 
   return (
     <div className="space-y-3 rounded-xl border p-3">
-      <div className="flex items-end gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field label="Product page link" hint="Paste the page about this product. We read it and fill the form for you to check.">
             {(id) => <Input id={id} type="url" value={url} onChange={(e) => onUrlChange(e.target.value)} placeholder="https://yourwebsite.com/product" />}
           </Field>
         </div>
-        <Button type="button" variant="outline" disabled={busy || !url.trim()} onClick={() => void read()} className="mb-[22px]">
+        <Button type="button" variant="outline" disabled={busy || !url.trim()} onClick={() => void read()} className="self-start sm:mb-[22px] sm:self-auto">
           <Sparkles />
           {phase === "learning" ? "Reading the page..." : phase === "reading" ? "Finding details..." : "Read this page"}
         </Button>

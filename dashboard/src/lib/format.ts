@@ -20,11 +20,8 @@ export function formatShortTime(iso: string) {
 }
 
 export function formatUsd(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: value > 0 && value < 1 ? 4 : 2,
-  }).format(value)
+  if (value > 0 && value < 0.01) return "<$0.01"
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value)
 }
 
 export function daysAgo(days: number) {
@@ -43,6 +40,13 @@ export function isHttpUrl(value: string) {
   } catch {
     return false
   }
+}
+
+/** Accepts "example.com/page" as well as a full address. Null when it cannot be a web address. */
+export function normaliseUrl(value: string) {
+  const trimmed = value.trim()
+  const url = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  return isHttpUrl(url) && new URL(url).hostname.includes(".") ? url : null
 }
 
 export function errorMessage(error: unknown) {

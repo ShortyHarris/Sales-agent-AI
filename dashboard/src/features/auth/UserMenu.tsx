@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LogOut } from "lucide-react"
+import { ChevronsUpDown, LogOut } from "@/components/icons"
 import { Avatar } from "@/components/Avatar"
 import {
   DropdownMenu,
@@ -20,7 +20,7 @@ export function UserMenu({ compact }: { compact?: boolean }) {
         aria-label="Account menu"
         className="flex w-full items-center rounded-xl px-2 py-1.5 text-left transition-[transform,background-color] duration-150 ease-out hover:bg-surface data-[state=open]:bg-surface motion-safe:active:scale-[0.98]"
       >
-        <Avatar name={email} className="shrink-0 rounded-full border bg-panel" />
+        <Avatar name={email} className="rounded-full" />
         <span className={`${railLabel(compact, "ml-2")} flex-1 truncate text-[13px] text-muted`}>{email}</span>
         <ChevronsUpDown className={`${railLabel(compact, "mx-1")} size-4 shrink-0 text-muted`} />
       </DropdownMenuTrigger>

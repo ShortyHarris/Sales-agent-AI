@@ -20,7 +20,9 @@ export function useThreads(tab: InboxTab, search: string, limit: number) {
       let scoredIds: string[] | null = null
       if (tab === "hot" || tab === "warm" || tab === "cold") {
         const rows = unwrap(
-          await supabase.from("thread_scores").select("thread_id").eq("account_id", account.id).eq("tier", tab).order("scored_at", { ascending: false }).limit(limit),
+          await supabase.from("thread_scores").select("thread_id").eq("account_id", account.id).eq("tier", tab).order("scored_at", { ascending: false })
+            // A search has to look further back than the page being shown.
+            .limit(search.trim() ? Math.max(limit, 200) : limit),
         )
         scoredIds = (rows ?? []).map((r) => r.thread_id)
       }
@@ -41,7 +43,7 @@ export function useThreads(tab: InboxTab, search: string, limit: number) {
       if (tab === "closed") query = query.eq("status", "closed")
       // Strip characters that are syntax in a PostgREST filter.
       const term = search.replace(/[,()"\\%*]/g, " ").trim()
-      if (term) query = query.or(`contact_name.ilike."%${term}%",contact_email.ilike."%${term}%"`)
+      if (term) query = query.or(`contact_name.ilike."%${term}%",contact_email.ilike."%${term}%",contact_phone.ilike."%${term}%"`)
       return unwrap(await query) ?? []
     },
   })

@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, FileText, Globe, Inbox, ListChecks, MessageSquareQuote, Network, Table2, Type, type LucideIcon } from "lucide-react"
+import { AlertTriangle, Check, FileText, Globe, Inbox, ListChecks, MessageSquareQuote, Network, Table2, Type, type LucideIcon } from "@/components/icons"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { STATUS, statusHint, statusOf, type Doc, type Product } from "./model"
@@ -22,16 +22,11 @@ export function StatusBadge({ doc }: { doc: Doc }) {
   const busy = key === "reading" || key === "learning"
   return (
     <Badge
-      variant={key === "attention" ? "danger" : key === "queued" ? "outline" : "default"}
+      variant={key === "ready" ? "success" : busy ? "info" : key !== "attention" ? "outline" : doc.status === "failed" ? "danger" : "warning"}
       title={hint ?? undefined}
-      className={cn(
-        "gap-1.5",
-        key === "ready" && "text-emerald-400",
-        busy && "text-ink",
-        key === "attention" && "text-warning",
-      )}
+      className="gap-1.5"
     >
-      {busy && <span aria-hidden className="size-1.5 rounded-full bg-ink motion-safe:animate-pulse" />}
+      {busy && <span aria-hidden className="size-1.5 rounded-full bg-current motion-safe:animate-pulse" />}
       {key === "ready" && <Check aria-hidden className="size-3" />}
       {key === "attention" && <AlertTriangle aria-hidden className="size-3" />}
       {STATUS[key].label}
@@ -61,7 +56,7 @@ export function Ring({ value, size = 96, stroke = 8, children, className }: { va
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          className="text-accent transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
+          className="text-accent transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">{children}</div>
@@ -76,7 +71,7 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "min-h-8 whitespace-nowrap rounded-full border px-3 text-[13px] transition-[background-color,color,border-color] duration-150 hover:bg-surface",
+        "min-h-8 whitespace-nowrap rounded-full border px-3 text-[13px] transition-[transform,background-color,color,border-color] duration-150 ease-out motion-safe:active:scale-[0.97] hover:bg-surface",
         active ? "border-ink bg-ink text-canvas hover:bg-ink" : "text-muted hover:text-ink",
       )}
     >

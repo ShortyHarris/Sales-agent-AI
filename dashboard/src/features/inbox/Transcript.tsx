@@ -48,7 +48,7 @@ export function Transcript({ threadId }: { threadId: string }) {
               return (
                 <Fragment key={m.id}>
                   {(!previous || !sameDay(previous, m)) && (
-                    <li className="flex items-center gap-3 pt-3 text-[11px] font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+                    <li className="flex items-center gap-3 pt-3 text-xs font-medium text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
                       {formatDate(m.created_at)}
                     </li>
                   )}

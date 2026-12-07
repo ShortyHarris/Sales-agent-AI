@@ -17,6 +17,8 @@ export type SettingsForm = {
 
 export type SegmentForm = {
   id: string | null
+  /** Id given to a type that is not saved yet. */
+  draftId?: string
   name: string
   who: string
   good_when: string
@@ -112,7 +114,7 @@ export function useSaveLeadSetup(previousIds: string[]) {
           sort: index,
         }
         if (s.id) unwrap(await supabase.from("lead_segments").update(row).eq("account_id", account.id).eq("id", s.id).select("id").single())
-        else unwrap(await supabase.from("lead_segments").insert(row).select("id").single())
+        else unwrap(await supabase.from("lead_segments").upsert({ ...row, id: s.draftId }, { onConflict: "id" }).select("id").single())
       }
     },
     onSuccess: () => client.invalidateQueries({ queryKey: accountKey(account.id, "lead-setup") }),

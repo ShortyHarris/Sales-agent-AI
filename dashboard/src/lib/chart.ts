@@ -1,2 +1,2 @@
-export const axisTick = { fontSize: 12, fill: "#9aa1ad" }
-export const tooltipStyle = { borderRadius: 8, borderColor: "#2a2e37", backgroundColor: "#1c1f26", color: "#eceef2", fontSize: 12 }
+export const axisTick = { fontSize: 12, fill: "#525a69" }
+export const tooltipStyle = { borderRadius: 12, boxShadow: "0 8px 24px rgb(17 24 39 / 0.08)", borderColor: "#e5e7eb", backgroundColor: "#ffffff", color: "#1f1f1f", fontSize: 12 }

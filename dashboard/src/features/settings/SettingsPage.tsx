@@ -18,11 +18,12 @@ const sections = [
 export function SettingsPage() {
   const { section } = useParams()
   const navigate = useNavigate()
-  if (!sections.some((s) => s.id === section)) return <Navigate to="/settings/widget" replace />
+  const current = sections.find((s) => s.id === section)
+  if (!current) return <Navigate to="/settings/widget" replace />
   return (
-    <Page title="Settings">
+    <Page title={current.label}>
       <Tabs value={section} onValueChange={(next) => navigate(`/settings/${next}`)}>
-        <TabsList>
+        <TabsList className="mb-4 lg:hidden">
           {sections.map((s) => (
             <TabsTrigger key={s.id} value={s.id}>
               {s.label}
@@ -30,7 +31,7 @@ export function SettingsPage() {
           ))}
         </TabsList>
         {sections.map(({ id, Content }) => (
-          <TabsContent key={id} value={id}>
+          <TabsContent key={id} value={id} className="pt-0">
             <Content />
           </TabsContent>
         ))}

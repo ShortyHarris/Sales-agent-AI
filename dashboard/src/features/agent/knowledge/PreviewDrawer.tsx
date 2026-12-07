@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react"
+import { RotateCcw } from "@/components/icons"
 import { QueryView, EmptyState } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
@@ -22,7 +22,7 @@ export function PreviewDrawer({ doc, products, onClose }: { doc: Doc | null; pro
       {doc && (
         <div className="space-y-4 p-5 pt-10">
           <header className="space-y-2">
-            <h2 className="break-words font-display text-lg font-semibold">{doc.title}</h2>
+            <h2 className="break-words type-heading">{doc.title}</h2>
             <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
               <StatusBadge doc={doc} />
               <span>{scopeName(doc.product_id, products)}</span>

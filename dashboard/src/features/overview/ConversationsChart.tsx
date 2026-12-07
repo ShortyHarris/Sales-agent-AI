@@ -1,30 +1,43 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { EmptyState, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { DataTable } from "@/components/DataTable"
+import { NumbersTable } from "@/components/DataTable"
 import { axisTick, tooltipStyle } from "@/lib/chart"
+import { cn } from "@/lib/utils"
+import type { Days } from "./range"
 import { useConversationsPerDay } from "./useConversationsPerDay"
 
-export function ConversationsChart() {
-  const query = useConversationsPerDay()
+export function ConversationsChart({ days }: { days: Days }) {
+  const query = useConversationsPerDay(days)
+  const [asTable, setAsTable] = useState(false)
+  const hasData = query.data?.some((p) => p.conversations > 0)
   return (
     <Card>
-      <CardHeader title="Conversations per day, last 30 days" />
+      <CardHeader
+        title="Conversations per day"
+        action={
+          hasData && (
+            <Button variant="ghost" size="sm" onClick={() => setAsTable((v) => !v)}>
+              {asTable ? "View as chart" : "View as table"}
+            </Button>
+          )
+        }
+      />
       <QueryView
         query={query}
         skeleton={
           <div className="p-4" aria-busy="true" aria-label="Loading">
-            <Skeleton className="h-60" />
-            <Skeleton className="mt-2 h-4 w-24" />
+            <Skeleton className="h-56" />
           </div>
         }
         isEmpty={(d) => d.every((p) => p.conversations === 0)}
         empty={
           <EmptyState
-            title="No conversations yet"
+            title="No conversations in this period"
             hint="Install the widget on your website to start receiving them."
             action={
               <Button asChild size="sm">
@@ -35,19 +48,29 @@ export function ConversationsChart() {
         }
       >
         {(data) => (
-          <div className="p-4">
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#2a2e37" vertical={false} />
-                  <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={{ stroke: "#2a2e37" }} minTickGap={32} />
-                  <YAxis width={36} tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
-                  <Tooltip isAnimationActive={false} cursor={{ stroke: "#9aa1ad", strokeDasharray: "3 3" }} contentStyle={tooltipStyle} />
-                  <Line dataKey="conversations" name="Conversations" stroke="var(--accent-mark)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
-                </LineChart>
-              </ResponsiveContainer>
+          <div className={cn("p-4 transition-opacity duration-150", query.isPlaceholderData && "opacity-50")}>
+            {/* Both views share one height, so switching never moves the page. */}
+            <div className={cn("h-56", asTable && "overflow-y-auto text-[13px] text-muted")}>
+              {asTable ? (
+                <NumbersTable head={["Day", "Conversations"]} rows={data.map((p) => [p.day, p.conversations])} />
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                    <defs>
+                      <linearGradient id="conversations-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--accent-mark)" stopOpacity={0.22} />
+                        <stop offset="100%" stopColor="var(--accent-mark)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="#eef0f3" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="day" tick={axisTick} tickLine={false} axisLine={false} tickMargin={10} minTickGap={32} />
+                    <YAxis width={36} tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip isAnimationActive={false} cursor={{ stroke: "#d1d5db" }} contentStyle={tooltipStyle} />
+                    <Area type="monotone" dataKey="conversations" name="Conversations" stroke="var(--accent-mark)" strokeWidth={2} strokeLinecap="round" fill="url(#conversations-fill)" dot={false} activeDot={{ r: 5, strokeWidth: 3, stroke: "#ffffff" }} isAnimationActive={false} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
             </div>
-            <DataTable head={["Day", "Conversations"]} rows={data.map((p) => [p.day, p.conversations])} />
           </div>
         )}
       </QueryView>

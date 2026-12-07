@@ -1,9 +1,10 @@
-import { MessageCircle, Plus } from "lucide-react"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Plus } from "@/components/icons"
 import { useCallback, useEffect, useState, type DragEvent } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 import { useProducts } from "../useProducts"
+import { AddCards } from "./AddCards"
 import { AddSheet, type AddRequest } from "./AddSheet"
 import { Chip } from "./bits"
 import { useActivity, useAllGaps, useDocs, useExamQuestions } from "./hooks"
@@ -72,6 +73,21 @@ export function KnowledgeTab() {
     window.addEventListener(REVIEW_READY, onReady)
     return () => window.removeEventListener(REVIEW_READY, onReady)
   }, [])
+  // "?add=website" (from the setup list) opens the add panel.
+  const linkedAdd = params.get("add")
+  useEffect(() => {
+    if (!linkedAdd) return
+    openAdd({ tab: "website" })
+    patchParams({ add: null })
+  }, [linkedAdd, openAdd, patchParams])
+  // "?try=1" (from the Test page) opens the private practice chat.
+  const linkedTry = params.get("try")
+  useEffect(() => {
+    if (!linkedTry) return
+    setTryTab("chat")
+    setTryOpen(true)
+    patchParams({ try: null })
+  }, [linkedTry, patchParams])
   const linkedReview = params.get("review")
   useEffect(() => {
     if (!linkedReview) return
@@ -101,7 +117,7 @@ export function KnowledgeTab() {
     <div
       className="relative space-y-4"
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true) } }}
-      onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false) }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false) }}
       onDrop={onDrop}
     >
       {dragging && (
@@ -110,23 +126,24 @@ export function KnowledgeTab() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="Knowledge views" className="inline-flex rounded-lg border p-0.5">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              role="tab"
-              aria-selected={view === v.id}
-              onClick={() => goView(v.id)}
-              className={cn("min-h-9 rounded-md px-3 text-[13px] font-medium transition-colors duration-150", view === v.id ? "bg-surface text-ink" : "text-muted hover:text-ink")}
-            >
-              {v.label}
-              {v.id === "suggestions" && openGaps > 0 && <span className="ml-1.5 rounded bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums">{openGaps}</span>}
-            </button>
-          ))}
-        </div>
-        <div className="ml-auto flex gap-2">
-          <Button variant="outline" onClick={() => openTry()}><MessageCircle /> Ask your agent</Button>
+      {/* On a phone these would fill the screen; "Add knowledge" below does the same job there. */}
+      <div className="hidden sm:block">
+        <AddCards onAdd={(tab) => openAdd({ tab })} suggestions={openGaps} onSuggestions={() => goView("suggestions")} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b">
+        <Tabs value={view} onValueChange={(v) => goView(v as View)} className="self-end">
+          <TabsList aria-label="Knowledge views" className="-mb-px gap-6 border-b-0">
+            {VIEWS.map((v) => (
+              <TabsTrigger key={v.id} value={v.id} className="mb-0 py-3">
+                {v.label}
+                {v.id === "suggestions" && openGaps > 0 && <span className="ml-1.5 rounded bg-surface px-1.5 py-0.5 text-xs tabular-nums">{openGaps}</span>}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <div className="ml-auto flex gap-2 pb-2">
+          <Button variant="outline" onClick={() => openTry()}>Ask your agent</Button>
           <Button onClick={() => openAdd()}><Plus /> Add knowledge</Button>
         </div>
       </div>

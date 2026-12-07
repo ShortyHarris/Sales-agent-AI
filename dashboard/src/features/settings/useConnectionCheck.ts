@@ -8,7 +8,6 @@ export function useConnectionCheck() {
   const { account } = useAccount()
   return useQuery({
     queryKey: accountKey(account.id, "connection"),
-    enabled: false,
     queryFn: async () => {
       const rows = unwrap(
         await supabase

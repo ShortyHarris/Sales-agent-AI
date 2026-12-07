@@ -3,19 +3,18 @@ import { useAccount } from "@/features/auth/AccountProvider"
 import { accountKey, fetchAll } from "@/lib/query"
 import { supabase } from "@/lib/supabase"
 import { STARTED, STARTED_ROLE } from "@/lib/threads"
+import { rangeStart, type Days } from "./range"
 
-const DAYS = 30
-
-export function useConversationsPerDay() {
+export function useConversationsPerDay(days: Days) {
   const { account } = useAccount()
   return useQuery({
-    queryKey: accountKey(account.id, "per-day"),
+    queryKey: accountKey(account.id, "per-day", days),
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === account.id ? previous : undefined),
     queryFn: async () => {
       // Local calendar days, oldest first.
-      const dates = Array.from({ length: DAYS }, (_, i) => {
-        const date = new Date()
-        date.setHours(0, 0, 0, 0)
-        date.setDate(date.getDate() - (DAYS - 1 - i))
+      const dates = Array.from({ length: days }, (_, i) => {
+        const date = rangeStart(days)
+        date.setDate(date.getDate() + i)
         return date
       })
       const rows = await fetchAll((a, b) =>

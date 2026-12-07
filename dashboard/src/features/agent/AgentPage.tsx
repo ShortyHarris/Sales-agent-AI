@@ -9,11 +9,11 @@ import { TestTab } from "./TestTab"
 import { useKbGaps } from "./useKbGaps"
 
 const tabs = [
-  { id: "products", label: "Products", Content: ProductsTab },
-  { id: "knowledge", label: "Knowledge", Content: KnowledgeTab },
-  { id: "leads", label: "Leads", Content: LeadsTab },
-  { id: "behaviour", label: "Behaviour", Content: BehaviourTab },
-  { id: "test", label: "Test", Content: TestTab },
+  { id: "products", label: "Products", about: "What your agent can recommend and sell.", Content: ProductsTab },
+  { id: "knowledge", label: "Knowledge", about: "What your agent knows and answers from.", Content: KnowledgeTab },
+  { id: "leads", label: "Leads", about: "Who is a good lead and who hears about them.", Content: LeadsTab },
+  { id: "behaviour", label: "Behaviour", about: "What your agent aims for and where it sends people.", Content: BehaviourTab },
+  { id: "test", label: "Test", about: "Chat with your agent the way a visitor would.", Content: TestTab },
 ]
 
 export function AgentPage() {
@@ -21,22 +21,23 @@ export function AgentPage() {
   const navigate = useNavigate()
   const gapCount = useKbGaps().data?.length ?? 0
   if (tab === "gaps") return <Navigate to="/agent/knowledge?view=suggestions" replace />
-  if (!tabs.some((t) => t.id === tab)) return <Navigate to="/agent/products" replace />
+  const current = tabs.find((t) => t.id === tab)
+  if (!current) return <Navigate to="/agent/knowledge" replace />
   return (
-    <Page title="Agent" subtitle="What your agent sells, knows and does.">
+    <Page title={current.label} subtitle={current.about}>
       <Tabs value={tab} onValueChange={(next) => navigate(`/agent/${next}`)}>
-        <TabsList>
+        <TabsList className="mb-4 lg:hidden">
           {tabs.map((t) => (
             <TabsTrigger key={t.id} value={t.id}>
               {t.label}
               {t.id === "knowledge" && gapCount > 0 && (
-                <span className="ml-1.5 rounded-md bg-surface px-1.5 py-0.5 text-[11px] tabular-nums text-ink">{gapCount}</span>
+                <span className="ml-1.5 rounded-md bg-surface px-1.5 py-0.5 text-xs tabular-nums text-ink">{gapCount}</span>
               )}
             </TabsTrigger>
           ))}
         </TabsList>
         {tabs.map(({ id, Content }) => (
-          <TabsContent key={id} value={id}>
+          <TabsContent key={id} value={id} className="pt-0">
             <Content />
           </TabsContent>
         ))}

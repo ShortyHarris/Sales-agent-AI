@@ -36,6 +36,14 @@ export function parseLead(payload: Json): LeadPayload {
   }
 }
 
+/**
+ * The score to show. The scorer reads the whole conversation, so its tier wins over the guess the
+ * chat agent made when it saved the contact.
+ */
+export function leadScore(tier: string | null | undefined, guess?: Score): Score | undefined {
+  return tier === "hot" || tier === "warm" || tier === "cold" ? tier : guess
+}
+
 export const CONTACT_LABELS: Record<string, string> = { call: "Phone call", whatsapp: "WhatsApp", email: "Email" }
 
 /** The newest lead approval of a thread, preferring one that is still pending. */

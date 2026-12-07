@@ -1,6 +1,14 @@
 export const FALLBACK_ACCENT = "#111318"
-const THEME_INK = "#eceef2"
-const PANEL = "#121419"
+
+/** The ready-made chat colours, offered at sign-up and in widget settings. */
+export const WIDGET_COLORS = [
+  { name: "Black", value: "#111318" },
+  { name: "Blue", value: "#0056d2" },
+  { name: "Green", value: "#047857" },
+  { name: "Purple", value: "#7c3aed" },
+  { name: "Pink", value: "#be185d" },
+  { name: "Orange", value: "#c2410c" },
+]
 
 export function isHexColor(value: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)
@@ -30,14 +38,4 @@ export function accentColors(color: string | null | undefined) {
     // Near-white colors vanish on a white panel, so the preview and widget add a thin edge.
     needsEdge: lum > 0.5,
   }
-}
-
-export function applyAccent(color: string | null | undefined) {
-  // Buttons and chart marks need 3:1 against the dark panels; darker accents fall back to light ink.
-  const visible = color && isHexColor(color) && (luminance(color) + 0.05) / (luminance(PANEL) + 0.05) >= 3
-  const { accent, foreground } = accentColors(visible ? color : THEME_INK)
-  const root = document.documentElement.style
-  root.setProperty("--accent", accent)
-  root.setProperty("--accent-fg", foreground)
-  root.setProperty("--accent-mark", accent)
 }

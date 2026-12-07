@@ -1,6 +1,6 @@
-import { Search } from "lucide-react"
+import { Search } from "@/components/icons"
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { EmptyState, QueryView } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,7 +22,9 @@ const tabs: { id: InboxTab; label: string; empty: string; hint: string }[] = [
 const PAGE = 50
 
 export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
-  const [tab, setTab] = useState<InboxTab>("all")
+  const [params] = useSearchParams()
+  // A link such as /inbox?tab=hot opens on that filter.
+  const [tab, setTab] = useState<InboxTab>(() => tabs.find((t) => t.id === params.get("tab"))?.id ?? "all")
   const [search, setSearch] = useState("")
   const [limit, setLimit] = useState(PAGE)
   const term = useDebounced(search.trim(), 300)
@@ -32,10 +34,10 @@ export function ThreadList({ selectedId }: { selectedId: string | undefined }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-2.5 border-b p-3">
-        <h1 className="text-lg font-semibold">Inbox</h1>
+        <h1 className="type-heading">Inbox</h1>
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <Input type="search" className="pl-9" aria-label="Search by name or email" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input type="search" className="pl-9" aria-label="Search by name, email or phone" placeholder="Search name, email or phone" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="flex flex-wrap gap-1">
           {tabs.map((t) => (

@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils"
 
 // Tinted fills: readable on the dark surfaces without shouting.
 const styles = {
-  hot: { label: "Hot", chip: "border-rose-400/25 bg-rose-500/15 text-rose-300" },
-  warm: { label: "Warm", chip: "border-amber-400/25 bg-amber-500/15 text-amber-300" },
-  cold: { label: "Cold", chip: "border-sky-400/25 bg-sky-500/15 text-sky-300" },
+  hot: { label: "Hot", chip: "border-rose-200 bg-rose-50 text-rose-700" },
+  warm: { label: "Warm", chip: "border-amber-200 bg-amber-50 text-amber-800" },
+  cold: { label: "Cold", chip: "border-sky-200 bg-sky-50 text-sky-800" },
 } as const
 
 export function ScoreChip({ score }: { score: Score | undefined }) {

@@ -17,7 +17,7 @@ export function DropdownMenuContent({ className, sideOffset = 6, ...props }: Com
         sideOffset={sideOffset}
         className={cn(
           // Grows from its trigger. z-60 keeps it above the mobile sidebar sheet.
-          "z-[60] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[var(--radix-dropdown-menu-trigger-width)] origin-[--radix-dropdown-menu-content-transform-origin] overflow-y-auto rounded-xl border bg-panel p-1 shadow-sm",
+          "z-[60] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[var(--radix-dropdown-menu-trigger-width)] origin-[--radix-dropdown-menu-content-transform-origin] overflow-y-auto rounded-xl border bg-panel p-1 shadow-lg",
           "duration-150 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-100",
           className,
         )}

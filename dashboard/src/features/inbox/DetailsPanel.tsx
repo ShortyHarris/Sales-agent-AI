@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge"
 import type { ReactNode } from "react"
 import { ScoreChip } from "@/components/ScoreChip"
 import { formatDateTime } from "@/lib/format"
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { ContactAvatar } from "./ContactAvatar"
 import { useLabelLead } from "./useThreadActions"
 import { useProducts } from "@/features/agent/useProducts"
-import { channelLabel, followUpLabel, statusLabel } from "./labels"
+import { channelLabel, followUpLabel, followUpTone, statusTone, statusLabel } from "./labels"
 import type { ThreadDetail } from "./useThread"
 
 /** Lists only the rows that have a value, so unknown fields do not bury the known ones. */
@@ -14,7 +15,7 @@ function Section({ title, rows, empty }: { title: string; rows: [string, ReactNo
   const known = rows.filter(([, value]) => value)
   return (
     <section className="border-b p-4 last:border-b-0">
-      <h3 className="mb-2.5 text-[13px] font-semibold">{title}</h3>
+      <h3 className="type-subtitle mb-2.5">{title}</h3>
       {known.length === 0 ? (
         <p className="text-[13px] text-muted">{empty}</p>
       ) : (
@@ -44,18 +45,18 @@ function ScoreSection({ thread }: { thread: ThreadDetail }) {
   const pick = (next: "good" | "waste") => label.mutate({ threadId: thread.id, label: score.owner_label === next ? null : next })
   return (
     <section className="border-b p-4">
-      <h3 className="mb-2.5 text-[13px] font-semibold">Lead score</h3>
+      <h3 className="type-subtitle mb-2.5">Lead score</h3>
       <div className="space-y-2 text-[13px]">
         <div className="flex items-center gap-2">
           <ScoreChip score={tier} />
-          <span className="tabular-nums text-muted">Fit {score.fit} · Interest {score.intent}</span>
+          <span className="tabular-nums text-muted">Fit {score.fit}/100 · Interest {score.intent}/100</span>
         </div>
         {score.reason && <p>{score.reason}</p>}
         {asked.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-muted">Asked about:</span>
             {asked.map((p) => (
-              <span key={p.id} className="rounded-full border px-2 py-0.5 text-[12px]">{p.name}</span>
+              <span key={p.id} className="rounded-full border px-2 py-0.5 text-xs">{p.name}</span>
             ))}
           </div>
         )}
@@ -92,7 +93,7 @@ export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
           ["Email", thread.contact_email && <a className="underline-offset-2 hover:underline" href={`mailto:${thread.contact_email}`}>{thread.contact_email}</a>],
           ["Phone", thread.contact_phone && <a className="underline-offset-2 hover:underline" href={`tel:${thread.contact_phone}`}>{thread.contact_phone}</a>],
           ["Prefers", preferred ? (CONTACT_LABELS[preferred] ?? preferred) : null],
-          ["Consent", thread.contact_consent_at ? formatDateTime(thread.contact_consent_at) : null],
+          ["Agreed on", thread.contact_consent_at ? formatDateTime(thread.contact_consent_at) : null],
         ]}
       />
       <ScoreSection thread={thread} />
@@ -102,7 +103,7 @@ export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
         rows={
           lead && approval
             ? [
-                ["Follow up", followUpLabel(approval.status)],
+                ["Follow up", <Badge variant={followUpTone(approval.status)}>{followUpLabel(approval.status)}</Badge>],
                 // The scorer's tier (Lead score above) replaces the one the chat agent guessed when it saved the lead.
                 ["Score", lead.score && !thread.thread_scores ? <ScoreChip score={lead.score} /> : null],
                 ["Needs", lead.needs],
@@ -117,7 +118,7 @@ export function DetailsPanel({ thread }: { thread: ThreadDetail }) {
       <Section
         title="Conversation"
         rows={[
-          ["Status", statusLabel(thread.status)],
+          ["Status", <Badge variant={statusTone(thread.status)}>{statusLabel(thread.status)}</Badge>],
           ["Channel", channelLabel(thread.channel)],
           ["Started", formatDateTime(thread.created_at)],
         ]}
