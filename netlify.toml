@@ -1,0 +1,18 @@
+# The deployable app is the Vite + React dashboard in dashboard/.
+[build]
+  base = "dashboard"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # The Supabase anon key is public by design and Vite inlines it into the
+  # client bundle, so secret scanning must not fail the deploy on it.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_ANON_KEY"
+
+# Single-page app fallback: serve index.html for client-side routes.
+# Real files (e.g. widget-preview.html, assets) are still served as-is.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
