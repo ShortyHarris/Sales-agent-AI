@@ -1,10 +1,11 @@
 import { brand } from "@/config/brand"
+import { railLabel } from "@/lib/rail"
 
-export function BrandMark() {
+export function BrandMark({ compact }: { compact?: boolean }) {
   return (
-    <span className="flex items-center gap-2 font-display font-semibold">
-      <img src={brand.logo} alt="" className="size-7" />
-      {brand.name}
+    <span className="flex items-center font-display font-semibold" title={compact ? brand.name : undefined}>
+      <img src={brand.logo} alt="" className="size-7 shrink-0" />
+      <span className={railLabel(compact, "ml-2")}>{brand.name}</span>
     </span>
   )
 }

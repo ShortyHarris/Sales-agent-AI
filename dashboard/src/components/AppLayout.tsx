@@ -1,6 +1,7 @@
 import { Menu } from "lucide-react"
 import { useState } from "react"
-import { Outlet } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
+import { cn } from "@/lib/utils"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { useInboxRealtime } from "@/features/inbox/useInboxRealtime"
 import { BrandMark } from "./BrandMark"
@@ -11,12 +12,14 @@ import { Dialog } from "./ui/dialog"
 export function AppLayout() {
   const { account } = useAccount()
   const [menuOpen, setMenuOpen] = useState(false)
+  const rail = useLocation().pathname.startsWith("/inbox")
   useInboxRealtime()
 
   return (
     <div className="flex h-dvh">
-      <aside className="hidden w-[240px] shrink-0 border-r lg:block">
-        <Sidebar />
+      {/* The inbox is three panes deep, so its nav shrinks to an icon rail to give the conversation room. */}
+      <aside className={cn("hidden shrink-0 overflow-hidden border-r transition-[width] duration-300 ease-drawer motion-reduce:transition-none lg:block", rail ? "w-[68px]" : "w-[240px]")}>
+        <Sidebar compact={rail} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b px-3 py-2 lg:hidden">

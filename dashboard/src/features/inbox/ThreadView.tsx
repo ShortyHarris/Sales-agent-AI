@@ -20,7 +20,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
   const query = useThread(threadId)
   const [detailsOpen, setDetailsOpen] = useState(false)
   return (
-    <div className="h-full min-w-0 flex-1">
+    <div className="h-full min-w-0 flex-1 animate-in fade-in-0 duration-200">
       <QueryView
         query={query}
         isEmpty={(t) => t === null}
@@ -48,7 +48,7 @@ export function ThreadView({ threadId }: { threadId: string }) {
                 </header>
                 <Transcript threadId={thread.id} />
               </section>
-              <aside className="hidden w-[300px] shrink-0 overflow-y-auto border-l xl:block">
+              <aside className="hidden w-[360px] shrink-0 overflow-y-auto border-l xl:block 2xl:w-[400px]">
                 <DetailsPanel thread={thread} />
               </aside>
               <Dialog side="right" title="Details" open={detailsOpen} onOpenChange={setDetailsOpen}>
