@@ -52,7 +52,7 @@ export function ProductsTab() {
             {(products) => (
               <ul className="divide-y">
                 {products.map((p) => (
-                  <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => edit(p)} coverage={scopeCoverage(docs, p.id)} />
+                  <ProductRow key={p.id} product={p} canActivate={room} onEdit={() => edit(p)} coverage={scopeCoverage(docs, p.id, p)} />
                 ))}
               </ul>
             )}

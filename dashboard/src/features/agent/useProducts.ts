@@ -48,13 +48,20 @@ function useProductMutation<T>(run: (accountId: string, input: T) => Promise<voi
   })
 }
 
-export const useSaveProduct = () =>
-  useProductMutation(async (accountId, { id, values }: { id: string | null; values: ProductInput }) => {
-    const result = id
-      ? await supabase.from("products").update(values).eq("account_id", accountId).eq("id", id).select("id").single()
-      : await supabase.from("products").insert({ ...values, account_id: accountId }).select("id").single()
-    unwrap(result)
+/** Returns the product id, so a new product can be linked to what was learned for it. */
+export function useSaveProduct() {
+  const { account } = useAccount()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, values }: { id: string | null; values: ProductInput }): Promise<string> => {
+      const result = id
+        ? await supabase.from("products").update(values).eq("account_id", account.id).eq("id", id).select("id").single()
+        : await supabase.from("products").insert({ ...values, account_id: account.id }).select("id").single()
+      return unwrap(result)?.id ?? id ?? ""
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: accountKey(account.id, "products") }),
   })
+}
 
 export const useUpdateProduct = () =>
   useProductMutation(async (accountId, { id, changes }: { id: string; changes: TablesUpdate<"products"> }) => {
