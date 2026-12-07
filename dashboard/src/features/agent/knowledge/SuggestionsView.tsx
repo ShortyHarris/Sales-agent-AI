@@ -26,6 +26,25 @@ const FILTERS = [
   { value: "answered", label: "Answered" },
   { value: "dismissed", label: "Dismissed" },
 ]
+type Conflict = { this_says: string; other_says: string; this_title: string; other_title: string; this_website: boolean; other_website: boolean; this_url: string | null; other_url: string | null }
+
+/** Two learned sources that give different answers. Filed by the KB Conflict Check workflow. */
+function readConflict(g: Gap): Conflict | null {
+  if (g.source !== "conflict" || !g.conflict_detail || typeof g.conflict_detail !== "object") return null
+  const d = g.conflict_detail as Record<string, unknown>
+  const text = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "")
+  return {
+    this_says: text("this_says"),
+    other_says: text("other_says"),
+    this_title: text("this_title"),
+    other_title: text("other_title"),
+    this_website: d.this_website === true,
+    other_website: d.other_website === true,
+    this_url: text("this_url") || null,
+    other_url: text("other_url") || null,
+  }
+}
+
 const SORTS = [
   { value: "asked", label: "Most asked" },
   { value: "new", label: "Newest" },
@@ -43,7 +62,9 @@ export function SuggestionsView({ query, products, scope }: Props) {
       if (scope === "business") return !g.product_id
       return scope === "all" || g.product_id === scope
     })
-    return rows.sort((a, b) => (sort === "asked" ? b.times_asked - a.times_asked || b.last_asked_at.localeCompare(a.last_asked_at) : b.last_asked_at.localeCompare(a.last_asked_at)))
+    // Disagreeing sources come first: the agent may be giving a wrong answer right now.
+    const conflictFirst = (a: Gap, b: Gap) => Number(b.source === "conflict") - Number(a.source === "conflict")
+    return rows.sort((a, b) => conflictFirst(a, b) || (sort === "asked" ? b.times_asked - a.times_asked || b.last_asked_at.localeCompare(a.last_asked_at) : b.last_asked_at.localeCompare(a.last_asked_at)))
   }, [query.data, filter, sort, scope])
 
   // Keep a valid item selected, so the editor is never empty while there is work.
@@ -59,8 +80,8 @@ export function SuggestionsView({ query, products, scope }: Props) {
       empty={
         <Card>
           <EmptyState
-            title="No unanswered questions"
-            hint="When visitors ask something your agent can't answer, it shows up here."
+            title="Nothing to review"
+            hint="Questions your agent couldn't answer, and places where your sources disagree, show up here."
             action={<Button asChild size="sm" variant="outline"><Link to="/agent/test">Test your agent</Link></Button>}
           />
         </Card>
@@ -87,7 +108,11 @@ export function SuggestionsView({ query, products, scope }: Props) {
                     >
                       <p className="line-clamp-2 break-words font-medium">{g.question}</p>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                        <span className="tabular-nums">Asked {g.times_asked} time{g.times_asked === 1 ? "" : "s"}</span>
+                        {g.source === "conflict" ? (
+                          <Badge variant="outline">Sources disagree</Badge>
+                        ) : (
+                          <span className="tabular-nums">Asked {g.times_asked} time{g.times_asked === 1 ? "" : "s"}</span>
+                        )}
                         <span>· {timeAgo(g.last_asked_at)}</span>
                         {g.source === "team_reply" && <Badge>From your team</Badge>}
                         {g.product_id && <Badge variant="outline">{scopeName(g.product_id, products)}</Badge>}
@@ -123,6 +148,7 @@ function Editor({ gap, products, next }: { gap: Gap; products: Product[]; next: 
   const [question, setQuestion] = useState(gap.question)
   const [phrasings, setPhrasings] = useState<string[]>([])
   const [answer, setAnswer] = useState(gap.suggested_answer ?? "")
+  const conflict = readConflict(gap)
   const [productId, setProductId] = useState<string | null>(gap.product_id)
   const [dismissing, setDismissing] = useState(false)
   const [reason, setReason] = useState("")
@@ -138,6 +164,7 @@ function Editor({ gap, products, next }: { gap: Gap; products: Product[]; next: 
         teach.mutate({ gap, question: question.trim(), phrasings, answer: answer.trim(), productId }, { onSuccess: () => { toast("Your agent now knows this", "success"); next() } })
       }}
     >
+      {conflict && <ConflictPanel conflict={conflict} disabled={closed} onUse={setAnswer} />}
       {gap.source === "team_reply" && <p className="text-[13px] text-muted">Your team already answered this in the inbox. Check the answer, then teach it.</p>}
       <Field label="Question">{(id) => <Input id={id} disabled={closed} value={question} onChange={(e) => setQuestion(e.target.value)} />}</Field>
       <Field label="Other ways people ask this">
@@ -154,7 +181,7 @@ function Editor({ gap, products, next }: { gap: Gap; products: Product[]; next: 
       {!closed &&
         (dismissing ? (
           <div className="space-y-2 rounded-xl border p-3">
-            <Field label="Why dismiss? (optional)">{(id) => <Input id={id} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Not relevant, spam, test…" />}</Field>
+            <Field label="Why dismiss? (optional)">{(id) => <Input id={id} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={conflict ? "Both are right, they mean different things" : "Not relevant, spam, test…"} />}</Field>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={() => setDismissing(false)}>Back</Button>
               <Button type="button" variant="outline" disabled={dismiss.isPending} onClick={() => dismiss.mutate({ id: gap.id, reason: reason.trim() || null }, { onSuccess: next })}>Dismiss</Button>
@@ -167,5 +194,34 @@ function Editor({ gap, products, next }: { gap: Gap; products: Product[]; next: 
           </div>
         ))}
     </form>
+  )
+}
+
+function ConflictPanel({ conflict, disabled, onUse }: { conflict: Conflict; disabled: boolean; onUse: (text: string) => void }) {
+  const side = (title: string, says: string, website: boolean, url: string | null) => (
+    <div className="space-y-1.5 rounded-lg border p-3">
+      <p className="text-xs text-muted">
+        {website ? "Website page" : "Your knowledge"}: {url ? <a className="underline hover:text-ink" href={url} target="_blank" rel="noreferrer">{title}</a> : title}
+      </p>
+      <p className="break-words">{says}</p>
+      {!disabled && (
+        <Button type="button" size="sm" variant="outline" onClick={() => onUse(says)}>
+          Use this
+        </Button>
+      )}
+    </div>
+  )
+  const website = conflict.this_website || conflict.other_website
+  return (
+    <div className="space-y-2 text-[13px]">
+      <p>Two of your sources give different answers. Until you fix this, your agent goes with your own written answer over a website page.</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {side(conflict.this_title, conflict.this_says, conflict.this_website, conflict.this_url)}
+        {side(conflict.other_title, conflict.other_says, conflict.other_website, conflict.other_url)}
+      </div>
+      <p className="text-muted">
+        Write the correct answer below and teach it. {website && "If the website page is the one that is wrong, also fix the page and click Relearn on it in Sources."}
+      </p>
+    </div>
   )
 }

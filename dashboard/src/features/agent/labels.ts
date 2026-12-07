@@ -12,3 +12,12 @@ export const CONTACT_CHANNELS = [
 ] as const
 
 export const goalLabel = (value: string) => GOALS.find((g) => g.value === value)?.label ?? value
+
+export const AVAILABILITY = [
+  { value: "available", label: "Available" },
+  { value: "limited", label: "Limited spots" },
+  { value: "coming_soon", label: "Coming soon" },
+  { value: "unavailable", label: "Not available" },
+] as const
+
+export const availabilityLabel = (value: string) => AVAILABILITY.find((a) => a.value === value)?.label ?? value

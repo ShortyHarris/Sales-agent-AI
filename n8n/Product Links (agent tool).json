@@ -1,1 +1,117 @@
-{"name":"Product Links (agent tool)","settings":{"executionOrder":"v1"},"connections":{"Start":{"main":[[{"node":"Get Products","type":"main","index":0}]]},"Get Products":{"main":[[{"node":"Format Products","type":"main","index":0}]]}},"nodes":[{"id":"048cfe42-a2bb-478b-84b0-8c4c3304e9a7","name":"Start","type":"n8n-nodes-base.executeWorkflowTrigger","typeVersion":1.3,"position":[0,0],"parameters":{"inputSource":"workflowInputs","workflowInputs":{"values":[{"name":"account_id","type":"string"},{"name":"search","type":"string"}]}}},{"id":"7149a859-23b9-42db-8851-3d23b42f4cec","name":"Get Products","type":"n8n-nodes-base.httpRequest","typeVersion":4.5,"position":[224,0],"parameters":{"method":"GET","url":"https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/products","authentication":"predefinedCredentialType","nodeCredentialType":"supabaseApi","sendQuery":true,"specifyQuery":"keypair","queryParameters":{"parameters":[{"name":"account_id","value":"=eq.{{ $json.account_id }}"},{"name":"active","value":"eq.true"},{"name":"select","value":"name,description,price_text,checkout_url,next_step"},{"name":"limit","value":"30"}]}},"alwaysOutputData":true,"credentials":{"supabaseApi":{"id":"GZVw8jq79TGAgXxg","name":"Supabase account"}}},{"id":"55f13a7d-6129-4acb-8cba-973f5fdea702","name":"Format Products","type":"n8n-nodes-base.code","typeVersion":2,"position":[448,0],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"const q = String($(\"Start\").first().json.search || \"\").toLowerCase();\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) { return r && r.name; });\nif (rows.length === 0) { return [{ json: { result: \"No products are listed for this business yet. Do not invent products or links.\" } }]; }\nconst label = { checkout: \"send the checkout link\", book_call: \"book a call\", signup: \"send the sign-up link\", callback: \"offer a callback\" };\nconst words = q.split(\" \").filter(function (w) { return w.length > 2; });\nconst scored = rows.map(function (r) { const hay = (r.name + \" \" + (r.description || \"\")).toLowerCase(); let s = 0; words.forEach(function (w) { if (hay.indexOf(w) >= 0) { s += 1; } }); return { r: r, s: s }; });\nscored.sort(function (a, b) { return b.s - a.s; });\nconst top = scored.slice(0, 5).map(function (x) { const r = x.r; return \"- \" + r.name + (r.price_text ? \" | price: \" + r.price_text : \"\") + (r.checkout_url ? \" | checkout link: \" + r.checkout_url : \" | no checkout link yet\") + (r.next_step ? \" | best next step: \" + label[r.next_step] : \"\") + (r.description ? \" | \" + String(r.description).slice(0, 200) : \"\"); });\nreturn [{ json: { result: \"Products (best match first). Only share links shown here:\\n\" + top.join(\"\\n\") } }];"}}]}
+{
+  "name": "Product Links (agent tool)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Products": {
+      "main": [
+        [
+          {
+            "node": "Format Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "048cfe42-a2bb-478b-84b0-8c4c3304e9a7",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "account_id",
+              "type": "string"
+            },
+            {
+              "name": "search",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7149a859-23b9-42db-8851-3d23b42f4cec",
+      "name": "Get Products",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://utwxoyuqlsjaocuakyme.supabase.co/rest/v1/products",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "account_id",
+              "value": "=eq.{{ $json.account_id }}"
+            },
+            {
+              "name": "active",
+              "value": "eq.true"
+            },
+            {
+              "name": "select",
+              "value": "name,description,price_text,checkout_url,next_step,audience,product_url,availability,faqs"
+            },
+            {
+              "name": "limit",
+              "value": "30"
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "GZVw8jq79TGAgXxg",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "55f13a7d-6129-4acb-8cba-973f5fdea702",
+      "name": "Format Products",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const q = String($(\"Start\").first().json.search || \"\").toLowerCase();\nconst rows = $input.all().map(function (i) { return i.json; }).filter(function (r) { return r && r.name; });\nif (rows.length === 0) { return [{ json: { result: \"No products are listed for this business yet. Do not invent products or links.\" } }]; }\nconst label = { checkout: \"show its card so they can buy\", book_call: \"book a call\", signup: \"send the sign-up link\", callback: \"offer a callback\" };\nconst avail = { available: \"\", limited: \"limited spots\", coming_soon: \"coming soon, not yet sold\", unavailable: \"not available right now, do not offer it\" };\nconst words = q.split(\" \").filter(function (w) { return w.length > 2; });\nfunction faqList(r) { return Array.isArray(r.faqs) ? r.faqs.filter(function (f) { return f && f.q && f.a; }) : []; }\nconst scored = rows.map(function (r) {\n  const faqText = faqList(r).map(function (f) { return f.q; }).join(\" \");\n  const hay = (r.name + \" \" + (r.description || \"\") + \" \" + (r.audience || \"\") + \" \" + faqText).toLowerCase();\n  let s = 0;\n  words.forEach(function (w) { if (hay.indexOf(w) >= 0) { s += 1; } });\n  if (r.availability === \"unavailable\") { s -= 100; }\n  return { r: r, s: s };\n});\nscored.sort(function (a, b) { return b.s - a.s; });\nconst top = scored.slice(0, 5).map(function (x, idx) {\n  const r = x.r;\n  let line = \"- \" + r.name;\n  if (r.price_text) { line += \" | price: \" + r.price_text; }\n  if (r.audience) { line += \" | for: \" + String(r.audience).slice(0, 160); }\n  if (avail[r.availability]) { line += \" | availability: \" + avail[r.availability]; }\n  if (r.checkout_url) { line += \" | card has a buy button\"; }\n  if (r.product_url) { line += \" | card has a details button\"; }\n  if (r.next_step) { line += \" | best next step: \" + label[r.next_step]; }\n  if (r.description) { line += \" | \" + String(r.description).slice(0, 200); }\n  // Answers only for the best match, to keep the tool reply short.\n  if (idx === 0) {\n    faqList(r).slice(0, 8).forEach(function (f) { line += \"\\n    Q: \" + String(f.q).slice(0, 120) + \" A: \" + String(f.a).slice(0, 240); });\n  }\n  return line;\n});\nreturn [{ json: { result: \"Products (best match first):\\n\" + top.join(\"\\n\") + \"\\n\\nTo show a product the visitor wants, end your reply with [[CARD: exact product name]] (at most 2 cards). The card shows the price and its own buttons, so never write product links yourself. Do not show a card for a product that is not available.\" } }];\n"
+      }
+    }
+  ]
+}
