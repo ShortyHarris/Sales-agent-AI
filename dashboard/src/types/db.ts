@@ -793,6 +793,7 @@ export type Database = {
           id: string
           name: string
           next_step: string | null
+          playbook: Json
           price_text: string | null
           product_url: string | null
         }
@@ -808,6 +809,7 @@ export type Database = {
           id?: string
           name: string
           next_step?: string | null
+          playbook?: Json
           price_text?: string | null
           product_url?: string | null
         }
@@ -823,6 +825,7 @@ export type Database = {
           id?: string
           name?: string
           next_step?: string | null
+          playbook?: Json
           price_text?: string | null
           product_url?: string | null
         }

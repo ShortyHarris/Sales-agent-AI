@@ -18,6 +18,59 @@ export function readFaqs(value: unknown): Faq[] {
   })
 }
 
+export const MAX_SELLING_POINTS = 3
+export const MAX_OBJECTIONS = 4
+
+export type Objection = { objection: string; answer: string }
+
+/** Sales notes the chat agent uses, in its own words, when it recommends this product. */
+export type Playbook = {
+  who_for: string
+  not_for: string
+  selling_points: string[]
+  objections: Objection[]
+  push: string
+}
+
+export const emptyPlaybook = (): Playbook => ({ who_for: "", not_for: "", selling_points: [], objections: [], push: "" })
+
+// playbook is stored as jsonb and may also be filled from the website, so read it defensively.
+export function readPlaybook(value: unknown): Playbook {
+  const v = (value ?? {}) as Record<string, unknown>
+  const text = (x: unknown) => (typeof x === "string" ? x : "")
+  return {
+    who_for: text(v.who_for),
+    not_for: text(v.not_for),
+    selling_points: Array.isArray(v.selling_points) ? v.selling_points.filter((x): x is string => typeof x === "string") : [],
+    objections: Array.isArray(v.objections)
+      ? v.objections.flatMap((o) => {
+          const { objection, answer } = (o ?? {}) as { objection?: unknown; answer?: unknown }
+          return typeof objection === "string" && typeof answer === "string" ? [{ objection, answer }] : []
+        })
+      : [],
+    push: text(v.push),
+  }
+}
+
+/** Trims the notes and drops empty lines, so a blank form saves as {}. */
+export function cleanPlaybook(p: Playbook): Partial<Playbook> {
+  const out: Partial<Playbook> = {}
+  const who = p.who_for.trim()
+  const not = p.not_for.trim()
+  const push = p.push.trim()
+  const points = p.selling_points.map((s) => s.trim()).filter(Boolean).slice(0, MAX_SELLING_POINTS)
+  const objections = p.objections
+    .map((o) => ({ objection: o.objection.trim(), answer: o.answer.trim() }))
+    .filter((o) => o.objection && o.answer)
+    .slice(0, MAX_OBJECTIONS)
+  if (who) out.who_for = who
+  if (not) out.not_for = not
+  if (points.length) out.selling_points = points
+  if (objections.length) out.objections = objections
+  if (push) out.push = push
+  return out
+}
+
 export type ProductInput = {
   name: string
   description: string | null
@@ -28,6 +81,7 @@ export type ProductInput = {
   product_url: string | null
   availability: string
   faqs: Faq[]
+  playbook: Partial<Playbook>
   active: boolean
 }
 
