@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
 import { ErrorState, FullScreenLoader } from "@/components/states"
+import { ToastProvider } from "@/components/Toast"
 import { AccountProvider, useAccount } from "@/features/auth/AccountProvider"
 import { useUser } from "@/features/auth/AuthProvider"
 import { createAccount } from "@/features/auth/createAccount"
@@ -19,6 +20,7 @@ import { ProductsStep, type ProductsState } from "./ProductsStep"
 import { STEPS } from "./Shell"
 import { TryStep, type Turn } from "./TryStep"
 import { useSiteFindings } from "./useSiteFindings"
+import { useSetupFill } from "./useSetupFill"
 import { useSiteReading } from "./useSiteReading"
 
 const DEFAULT_COLOR = "#111318"
@@ -65,7 +67,9 @@ export function OnboardingPage() {
 
   return (
     <AccountProvider>
-      <Wizard />
+      <ToastProvider>
+        <Wizard />
+      </ToastProvider>
     </AccountProvider>
   )
 }
@@ -83,6 +87,8 @@ function Wizard() {
 
   const asked = Number(params.get("step"))
   const step = Number.isInteger(asked) && asked >= 1 && asked <= STEPS.length ? asked : 2
+  // After the products and customers steps, so it fills around what the owner saved.
+  useSetupFill(reading, step >= 4)
   const go = (n: number) => navigate(`/onboarding?step=${n}`)
 
   async function edit({ name, website, color, logo }: Business) {

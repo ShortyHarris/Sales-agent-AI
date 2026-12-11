@@ -11,7 +11,8 @@ import type { Tables } from "@/types/db"
 import { useChangeProduct } from "./knowledge/hooks"
 import { AVAILABILITY, GOALS } from "./labels"
 import { ProductPageReader } from "./ProductPageReader"
-import { MAX_ACTIVE_PRODUCTS, MAX_FAQS, readFaqs, useSaveProduct, type Faq } from "./useProducts"
+import { SalesNotes } from "./SalesNotes"
+import { cleanPlaybook, MAX_ACTIVE_PRODUCTS, MAX_FAQS, readFaqs, readPlaybook, useSaveProduct, type Faq, type Playbook } from "./useProducts"
 
 // The select cannot hold an empty value, so "no override" needs a name.
 const DEFAULT_STEP = "default"
@@ -36,6 +37,7 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
   const [faqs, setFaqs] = useState<Faq[]>(() => readFaqs(product?.faqs))
   const setFaq = (index: number, key: keyof Faq, value: string) =>
     setFaqs((list) => list.map((f, i) => (i === index ? { ...f, [key]: value } : f)))
+  const [playbook, setPlaybook] = useState<Playbook>(() => readPlaybook(product?.playbook))
   const [active, setActive] = useState(product ? product.active : canActivate)
   const [invalid, setInvalid] = useState<string | null>(null)
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -63,6 +65,7 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
           product_url: pageUrl || null,
           availability: form.availability,
           faqs: cleanFaqs,
+          playbook: cleanPlaybook(playbook),
           active,
         },
       },
@@ -146,6 +149,7 @@ export function ProductForm({ product, canActivate, onDone }: Props) {
           </Button>
         )}
       </fieldset>
+      <SalesNotes value={playbook} onChange={setPlaybook} />
       <label className="flex items-center gap-2">
         <Switch checked={active} disabled={!active && !canActivate} onCheckedChange={setActive} />
         <span>Active</span>
