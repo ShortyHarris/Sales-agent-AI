@@ -1,5 +1,6 @@
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion"
-import { BookOpen, ChevronDown, FlaskConical, Inbox, LayoutDashboard, Settings, type LucideIcon } from "@/components/icons"
+// Inbox and FlaskConical icons were used by the hidden Inbox and Test items.
+import { BookOpen, ChevronDown, LayoutDashboard, Settings, type LucideIcon } from "@/components/icons"
 import { useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { useKbGaps } from "@/features/agent/useKbGaps"
@@ -14,7 +15,8 @@ type Item = { label: string; icon: LucideIcon; to: string; children?: Child[] }
 
 const items: Item[] = [
   { to: "/overview", label: "Overview", icon: LayoutDashboard },
-  { to: "/inbox", label: "Inbox", icon: Inbox },
+  // Hidden for the AI closer redesign: inbound website chat is not part of the closer.
+  // { to: "/inbox", label: "Inbox", icon: Inbox },
   {
     to: "/agent/knowledge",
     label: "Train",
@@ -22,18 +24,21 @@ const items: Item[] = [
     children: [
       { to: "/agent/knowledge", label: "Knowledge" },
       { to: "/agent/products", label: "Products" },
-      { to: "/agent/leads", label: "Leads" },
+      // Hidden for the closer redesign: the closer works leads that are already hot, so lead scoring rules are not needed.
+      // { to: "/agent/leads", label: "Leads" },
       { to: "/agent/behaviour", label: "Behaviour" },
     ],
   },
-  { to: "/agent/test", label: "Test", icon: FlaskConical },
+  // Hidden for the closer redesign: this tests the website chat widget.
+  // { to: "/agent/test", label: "Test", icon: FlaskConical },
   {
-    to: "/settings/widget",
+    to: "/settings/channels",
     label: "Settings",
     icon: Settings,
     children: [
-      { to: "/settings/widget", label: "Widget" },
-      { to: "/settings/install", label: "Install" },
+      // Hidden for the closer redesign: widget look and install code belong to the website chat.
+      // { to: "/settings/widget", label: "Widget" },
+      // { to: "/settings/install", label: "Install" },
       { to: "/settings/channels", label: "Channels" },
       { to: "/settings/team", label: "Team" },
       { to: "/settings/usage", label: "Usage" },

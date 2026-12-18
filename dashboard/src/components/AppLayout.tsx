@@ -4,7 +4,7 @@ import { Outlet, useLocation } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { useAccount } from "@/features/auth/AccountProvider"
 import { useInboxRealtime } from "@/features/inbox/useInboxRealtime"
-import { SetupBanner } from "@/features/setup/SetupBanner"
+// import { SetupBanner } from "@/features/setup/SetupBanner"
 import { BrandMark } from "./BrandMark"
 import { Sidebar } from "./Sidebar"
 import { Button } from "./ui/button"
@@ -19,7 +19,8 @@ export function AppLayout() {
   return (
     <div className="flex h-dvh flex-col">
       {/* Above everything, sidebar included. */}
-      <SetupBanner key={account.id} />
+      {/* Hidden for the closer redesign: its steps are about installing the website chat. A closer setup replaces it later. */}
+      {/* <SetupBanner key={account.id} /> */}
       <div className="flex min-h-0 flex-1">
       {/* The inbox is three panes deep, so its nav shrinks to an icon rail to give the conversation room. */}
       <aside className={cn("hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-drawer motion-reduce:transition-none lg:block", rail ? "w-[68px]" : "w-[232px]")}>
