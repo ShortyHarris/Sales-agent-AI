@@ -26,7 +26,9 @@ function textList(v) {
 function profileOf(client, style, icp, enrich, cred) {
   const gmailOk = !!cred && cred.status === 'active' && !!cred.email_address;
   const enabled = client.sales_agent_enabled === true && gmailOk;
-  const booking = style && BOOKING_ASKS.indexOf(String(style.ask_type)) >= 0 ? String(style.ask_value || '').trim() : '';
+  // The link saved in the turn-on dialog wins; the email style's booking link is the fallback.
+  const styleLink = style && BOOKING_ASKS.indexOf(String(style.ask_type)) >= 0 ? String(style.ask_value || '').trim() : '';
+  const booking = String(client.sales_agent_booking_link || '').trim() || styleLink;
   const valueProps = textList(icp && icp.value_props);
   const facts = [];
   const add = function (f) { f = clip(f, 200); if (f && facts.indexOf(f) < 0 && facts.length < MAX_FACTS) facts.push(f); };
@@ -38,6 +40,7 @@ function profileOf(client, style, icp, enrich, cred) {
     client_id: client.id,
     enabled: enabled,
     mode: client.sales_agent_mode === 'drafts_only' ? 'drafts_only' : 'auto_safe',
+    goal: client.sales_agent_goal || 'book_meetings',
     name: clip(client.business_name, 200),
     owner_email: gmailOk ? cred.email_address : (client.contact_email || ''),
     sender_gmail: gmailOk ? cred.email_address : '',

@@ -36,7 +36,7 @@ const poller = `// Shorty Harris n8n: "Closer hand-off poller v2 (all switched-o
 import { workflow, node, trigger, expr } from '@n8n/workflow-sdk';
 
 const every2 = trigger({ type: 'n8n-nodes-base.scheduleTrigger', version: 1.3, config: { name: 'Every 2 Minutes', parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: 2 }] } } } });
-const clients = ${get('Load Switched Clients', `'${SH}/clients?select=id,business_name,contact_email,sales_agent_enabled,sales_agent_enabled_at,sales_agent_mode&sales_agent_enabled_at=not.is.null&limit=500'`)};
+const clients = ${get('Load Switched Clients', `'${SH}/clients?select=id,business_name,contact_email,sales_agent_enabled,sales_agent_enabled_at,sales_agent_mode,sales_agent_goal,sales_agent_booking_link&sales_agent_enabled_at=not.is.null&limit=500'`)};
 const styles = ${get('Load Email Styles', `expr('${SH}/email_style_versions?select=client_id,offer,ask_type,ask_value,sender_name&is_active=eq.true&client_id=in.(${ids})')`)};
 const icps = ${get('Load Customer Profiles', `expr('${SH}/client_icp?select=client_id,value_props,pain_points&client_id=in.(${ids})')`)};
 const enrich = ${get('Load Website Info', `expr('${SH}/client_website_enrichment?select=client_id,services,summary&client_id=in.(${ids})')`)};

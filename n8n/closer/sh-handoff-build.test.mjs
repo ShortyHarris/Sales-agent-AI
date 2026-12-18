@@ -68,3 +68,10 @@ test('no booking link: the profile says so and the closer refuses to create the 
   const i = input(); i.styles[0].ask_type = 'reply';
   assert.equal(build(i)[0].client.booking_link, '');
 });
+
+test('the link and goal saved in the turn-on dialog win over the email style', () => {
+  const i = input(); i.clients[0].sales_agent_booking_link = 'https://calendly.com/tutel/30'; i.clients[0].sales_agent_goal = 'book_meetings';
+  const c = build(i)[0].client;
+  assert.equal(c.booking_link, 'https://calendly.com/tutel/30');
+  assert.equal(c.goal, 'book_meetings');
+});

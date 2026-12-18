@@ -18,3 +18,5 @@ select 'other client separate', (closer.sync_sh_account(jsonb_build_object('clie
 select 'three accounts, first still paused', (select count(*) from closer.accounts)=3 and (select not enabled from closer.accounts where source_client_id=:'c');
 select 'full_auto becomes auto_safe', closer.sync_sh_account(jsonb_build_object('client_id','11111111-1111-1111-1111-111111111111','enabled',true,'mode','full_auto','name','B','owner_email','b@b.cz','sender_gmail','b@b.cz','booking_link','https://b.cz/book'))->>'send_mode'='auto_safe';
 select 'anon cannot call', not has_function_privilege('anon','closer.sync_sh_account(jsonb)','execute') and not has_function_privilege('authenticated','closer.sync_sh_account(jsonb)','execute');
+select 'close type booked call', close_type='booked_call' from closer.accounts where source_client_id=:'c';
+select 'unknown goal refused', closer.sync_sh_account(jsonb_build_object('client_id','11111111-1111-1111-1111-111111111111','enabled',true,'goal','take_payments','name','B','owner_email','b@b.cz','sender_gmail','b@b.cz','booking_link','https://b.cz/book'))->>'error'='goal_not_supported';

@@ -4,12 +4,18 @@
 -- closer.accounts.gmail_via   where the closer writes Gmail drafts for this account:
 --                             'demo_mailbox'  = the one n8n Gmail credential (Northfield demo, today)
 --                             'shorty_harris' = the client's own Gmail through Shorty Harris' gmail-client
+-- closer.accounts.close_type  what the closer works toward. First version: booked_call only (the
+--                             client picked "Book meetings" when turning the agent on).
 -- closer.sync_sh_account(p)   creates or refreshes the account and its product from a Shorty Harris
 --                             client profile. Called by the "Closer 7 - Shorty Harris hand-off" workflow.
 
 alter table closer.accounts
   add column if not exists gmail_via text not null default 'demo_mailbox',
-  add column if not exists sh_synced_at timestamptz;
+  add column if not exists sh_synced_at timestamptz,
+  add column if not exists close_type text not null default 'booked_call';
+
+alter table closer.accounts drop constraint if exists accounts_close_type_check;
+alter table closer.accounts add constraint accounts_close_type_check check (close_type in ('booked_call'));
 
 alter table closer.accounts drop constraint if exists accounts_gmail_via_check;
 alter table closer.accounts add constraint accounts_gmail_via_check check (gmail_via in ('demo_mailbox', 'shorty_harris'));
@@ -18,9 +24,11 @@ alter table closer.accounts add constraint accounts_gmail_via_check check (gmail
 create unique index if not exists closer_accounts_source_client_uniq
   on closer.accounts (source_client_id) where source_client_id is not null;
 
--- p = { client_id, enabled, mode, name, owner_email, sender_gmail, booking_link,
+-- p = { client_id, enabled, mode, goal, name, owner_email, sender_gmail, booking_link,
 --       product: { name, offer_line, facts: [text], not_stated: [text] } }
--- Returns { ok, account_id, created, enabled, send_mode } or { ok:false, error }.
+-- Returns { ok, account_id, created, enabled, send_mode, close_type } or { ok:false, error }.
+-- goal comes from the Shorty Harris turn-on dialog: book_meetings (default) -> close_type booked_call.
+-- Any other goal is refused (goal_not_supported) until the closer can do it.
 -- Rules: like the WhatsApp sales agent, the closer replies by itself when it is sure and hands
 -- over to the owner when it is stuck. send_mode follows the client's Shorty Harris setting
 -- (auto_safe by default, drafts_only if an admin chose it; full_auto is not used and becomes
@@ -41,6 +49,8 @@ declare
   v_booking text := nullif(trim(p->>'booking_link'), '');
   v_product jsonb := coalesce(p->'product', '{}'::jsonb);
   v_mode text := case when p->>'mode' = 'drafts_only' then 'drafts_only' else 'auto_safe' end;
+  v_goal text := coalesce(nullif(trim(p->>'goal'), ''), 'book_meetings');
+  v_close text;
   v_id uuid;
   v_created boolean := false;
   v_product_id uuid;
@@ -64,17 +74,21 @@ begin
   if v_booking is null or v_booking !~ '^https?://' then
     return jsonb_build_object('ok', false, 'error', 'booking_link_missing');
   end if;
+  v_close := case v_goal when 'book_meetings' then 'booked_call' end;
+  if v_close is null then
+    return jsonb_build_object('ok', false, 'error', 'goal_not_supported');
+  end if;
 
   if v_id is null then
     insert into closer.accounts (name, owner_email, booking_link, sender_gmail, source_client_id, enabled,
-                                 send_mode, daily_send_limit, gmail_via, sh_synced_at)
-    values (v_name, v_owner, v_booking, v_sender, v_client, true, v_mode, 20, 'shorty_harris', now())
+                                 send_mode, daily_send_limit, gmail_via, close_type, sh_synced_at)
+    values (v_name, v_owner, v_booking, v_sender, v_client, true, v_mode, 20, 'shorty_harris', v_close, now())
     returning id into v_id;
     v_created := true;
   else
     update closer.accounts
        set name = v_name, owner_email = v_owner, booking_link = v_booking, sender_gmail = v_sender,
-           enabled = true, send_mode = v_mode, gmail_via = 'shorty_harris', sh_synced_at = now()
+           enabled = true, send_mode = v_mode, gmail_via = 'shorty_harris', close_type = v_close, sh_synced_at = now()
      where id = v_id;
   end if;
 
@@ -96,7 +110,7 @@ begin
     end if;
   end if;
 
-  return jsonb_build_object('ok', true, 'account_id', v_id, 'created', v_created, 'enabled', true, 'send_mode', v_mode);
+  return jsonb_build_object('ok', true, 'account_id', v_id, 'created', v_created, 'enabled', true, 'send_mode', v_mode, 'close_type', v_close);
 end;
 $function$;
 

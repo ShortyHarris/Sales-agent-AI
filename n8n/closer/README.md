@@ -16,6 +16,8 @@ Workflow SDK code and the migration is not applied.
 
 ## Safety built in
 
+- Goal and booking link come from the Shorty Harris turn-on dialog (`clients.sales_agent_goal`, `clients.sales_agent_booking_link`; the email style link is only a fallback). Goal "Book meetings" becomes `closer.accounts.close_type = 'booked_call'`; any other goal is refused until the closer supports it.
+
 - **Per-client switch.** A client is "on" only with the switch on and an active Gmail connection.
   Off, or Gmail gone: the closer account is paused (`enabled = false`), never created.
 - **Old leads ignored.** Only hot leads created after the switch went on are handed off.
