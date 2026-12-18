@@ -10,7 +10,8 @@ import { AuthProvider, useSession } from "@/features/auth/AuthProvider"
 import { RequireAuth } from "@/features/auth/guards"
 import { LoginPage } from "@/features/auth/LoginPage"
 import { SignupPage } from "@/features/auth/SignupPage"
-import { InboxPage } from "@/features/inbox/InboxPage"
+// Hidden for the AI closer redesign: inbound website chat is not part of the closer. Kept in the codebase, not routed.
+// import { InboxPage } from "@/features/inbox/InboxPage"
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage"
 
 const OverviewPage = lazy(() => import("@/features/overview/OverviewPage").then((m) => ({ default: m.OverviewPage })))
@@ -52,7 +53,8 @@ const router = createBrowserRouter([
             ),
             children: [
               { path: "/overview", element: page(<OverviewPage />) },
-              { path: "/inbox/:threadId?", element: <InboxPage /> },
+              // Hidden for the AI closer redesign: inbound website chat is not part of the closer.
+              // { path: "/inbox/:threadId?", element: <InboxPage /> },
               { path: "/agent/:tab?", element: page(<AgentPage />) },
               { path: "/settings/:section?", element: page(<SettingsPage />) },
             ],
