@@ -37,6 +37,7 @@ function profileOf(client, style, icp, enrich, cred) {
   return {
     client_id: client.id,
     enabled: enabled,
+    mode: client.sales_agent_mode === 'drafts_only' ? 'drafts_only' : 'auto_safe',
     name: clip(client.business_name, 200),
     owner_email: gmailOk ? cred.email_address : (client.contact_email || ''),
     sender_gmail: gmailOk ? cred.email_address : '',

@@ -1,7 +1,9 @@
 # Closer: Shorty Harris hand-off (all clients with the Sales agent switch on)
 
 Two n8n workflows and one database change let every Shorty Harris client with the **Sales agent**
-switch on hand its hot leads to the closer. Nothing here is live: the workflows are kept as
+switch on hand its hot leads to the closer. The closer works like the WhatsApp sales agent: it
+replies by itself from the client's own Gmail when it is sure, and hands over to the owner when it
+is stuck (a question it can't answer, a discount, a contract, a failed claim check). Nothing here is live: the workflows are kept as
 Workflow SDK code and the migration is not applied.
 
 | File | Runs on | Does |
@@ -19,11 +21,14 @@ Workflow SDK code and the migration is not applied.
 - **Old leads ignored.** Only hot leads created after the switch went on are handed off.
 - **No cross-client mixing.** Each lead goes to the account found by the client's id; the account
   id and intake secret come from the closer database, never from the request.
-- **Drafts only.** New accounts start `drafts_only`, 20 sends a day; a refresh never changes the
-  send mode, limits or forced recipient, and never touches owner answers.
-- **No wrong mailbox.** `CLIENT_GMAIL_READY = false` in Closer 7: until Closer 1, 3, 4 and 5 use
-  Shorty Harris' `gmail-client` for `gmail_via = 'shorty_harris'` accounts, Closer 7 syncs accounts
-  but forwards no lead, so nothing can be drafted in the demo mailbox.
+- **Sends by itself only when sure.** The send mode follows the client's Shorty Harris setting:
+  `auto_safe` by default (the closer's existing rules: confidence 0.8 or more, no escalation,
+  thread unchanged, working hours, 20 sends a day), `drafts_only` if an admin chose it. A refresh
+  never changes limits or forced recipient, and never touches owner answers.
+- **No wrong mailbox.** `CLIENT_GMAIL_READY = false` in Closer 7: until the closer reads and sends
+  through Shorty Harris' `gmail-client` (`sa_get_thread`, `sa_send_reply`) for
+  `gmail_via = 'shorty_harris'` accounts, Closer 7 syncs accounts but forwards no lead, so nothing
+  can be written from the demo mailbox.
 - **One shared secret** between the two n8n instances, as a Header Auth credential, never in code.
 
 ## Release order (each step needs a yes)
@@ -33,6 +38,9 @@ Workflow SDK code and the migration is not applied.
 3. Both n8n: create a Header Auth credential "Closer hand-off secret" (header `x-handoff-secret`,
    same long random value) and put its id in place of `SET_ME`.
 4. Import both workflows unpublished; run the poller once by hand with one switched-on test client.
-5. Next slice: Closer 1, 3, 4, 5 call `gmail-client` (`sa_get_thread`, `sa_create_draft`,
-   `sa_get_draft`) for `gmail_via = 'shorty_harris'` accounts; then set `CLIENT_GMAIL_READY = true`.
+5. Next slice: for `gmail_via = 'shorty_harris'` accounts, Closer 1 sends a sure reply with
+   `sa_send_reply` instead of making a Gmail draft, Closer 4 and 5 read threads with
+   `sa_get_thread`, and a stuck reply becomes a hand-over: the owner is told on the client's
+   Shorty Harris notification channel, answers in Shorty Harris, and the closer sends that answer
+   as a normal reply and saves it for next time. Then set `CLIENT_GMAIL_READY = true`.
 6. Unpublish the TUTEL-only poller (`igD1Q5Hss6Rr6VuG`), publish v2 and Closer 7.

@@ -28,6 +28,7 @@ const input = () => ({
 test('a switched-on client gets a profile from Shorty Harris data', () => {
   const [a] = build(input());
   assert.equal(a.client.enabled, true);
+  assert.equal(a.client.mode, 'auto_safe');
   assert.equal(a.client.owner_email, 'martin@tutel.test');
   assert.equal(a.client.sender_gmail, 'martin@tutel.test');
   assert.equal(a.client.booking_link, 'https://cal.com/tutel/15');
@@ -56,6 +57,11 @@ test('one client never gets another client\'s leads', () => {
 test('leads already handed off are skipped', () => {
   const i = input(); i.seen = { '1': true };
   assert.equal(build(i)[0].hot_leads.length, 0);
+});
+
+test('an admin-chosen drafts_only mode is passed on', () => {
+  const i = input(); i.clients[0].sales_agent_mode = 'drafts_only';
+  assert.equal(build(i)[0].client.mode, 'drafts_only');
 });
 
 test('no booking link: the profile says so and the closer refuses to create the account', () => {

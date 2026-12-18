@@ -18,12 +18,14 @@ alter table closer.accounts add constraint accounts_gmail_via_check check (gmail
 create unique index if not exists closer_accounts_source_client_uniq
   on closer.accounts (source_client_id) where source_client_id is not null;
 
--- p = { client_id, enabled, name, owner_email, sender_gmail, booking_link,
+-- p = { client_id, enabled, mode, name, owner_email, sender_gmail, booking_link,
 --       product: { name, offer_line, facts: [text], not_stated: [text] } }
--- Returns { ok, account_id, created, enabled } or { ok:false, error }.
--- Rules: a new account starts drafts_only with a daily limit of 20 and gmail_via shorty_harris.
--- A refresh never changes send_mode, limits or force_recipient (those stay admin decisions), and
--- never touches answers the owner gave (closer.qa_answers).
+-- Returns { ok, account_id, created, enabled, send_mode } or { ok:false, error }.
+-- Rules: like the WhatsApp sales agent, the closer replies by itself when it is sure and hands
+-- over to the owner when it is stuck. send_mode follows the client's Shorty Harris setting
+-- (auto_safe by default, drafts_only if an admin chose it; full_auto is not used and becomes
+-- auto_safe). A new account gets a daily limit of 20 and gmail_via shorty_harris. A refresh never
+-- changes limits or force_recipient, and never touches answers the owner gave (closer.qa_answers).
 create or replace function closer.sync_sh_account(p jsonb)
 returns jsonb
 language plpgsql
@@ -38,6 +40,7 @@ declare
   v_sender text := nullif(lower(trim(p->>'sender_gmail')), '');
   v_booking text := nullif(trim(p->>'booking_link'), '');
   v_product jsonb := coalesce(p->'product', '{}'::jsonb);
+  v_mode text := case when p->>'mode' = 'drafts_only' then 'drafts_only' else 'auto_safe' end;
   v_id uuid;
   v_created boolean := false;
   v_product_id uuid;
@@ -65,13 +68,13 @@ begin
   if v_id is null then
     insert into closer.accounts (name, owner_email, booking_link, sender_gmail, source_client_id, enabled,
                                  send_mode, daily_send_limit, gmail_via, sh_synced_at)
-    values (v_name, v_owner, v_booking, v_sender, v_client, true, 'drafts_only', 20, 'shorty_harris', now())
+    values (v_name, v_owner, v_booking, v_sender, v_client, true, v_mode, 20, 'shorty_harris', now())
     returning id into v_id;
     v_created := true;
   else
     update closer.accounts
        set name = v_name, owner_email = v_owner, booking_link = v_booking, sender_gmail = v_sender,
-           enabled = true, gmail_via = 'shorty_harris', sh_synced_at = now()
+           enabled = true, send_mode = v_mode, gmail_via = 'shorty_harris', sh_synced_at = now()
      where id = v_id;
   end if;
 
@@ -93,7 +96,7 @@ begin
     end if;
   end if;
 
-  return jsonb_build_object('ok', true, 'account_id', v_id, 'created', v_created, 'enabled', true);
+  return jsonb_build_object('ok', true, 'account_id', v_id, 'created', v_created, 'enabled', true, 'send_mode', v_mode);
 end;
 $function$;
 
